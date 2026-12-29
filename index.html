@@ -342,7 +342,7 @@ window.__QR_SOURCES = [
   var HIGH_WATER = 8 * 1024 * 1024;     // 发送缓冲高水位
   var SIG_TIMEOUT = 20000;              // 单路信令握手超时
   var STORE_KEY = 'p2p_signal_list_v2';
-  var STORE_ICE = 'p2p_ice_list_v4';
+  var STORE_ICE = 'p2p_ice_list_v5';
   var MAX_LIST_ROWS = 400;              // 列表最多渲染行数，超出折叠汇总
 
   var Q = new URLSearchParams(location.search);
@@ -358,7 +358,12 @@ window.__QR_SOURCES = [
     'stun:stun.cloudflare.com:3478',
     'stun:global.stun.twilio.com:3478',
     'stun:stun.chat.bilibili.com:3478',
-    'stun:stun.l.google.com:19302'
+    'stun:stun.l.google.com:19302',
+    'stun:stun.relay.metered.ca:80',
+    'turn:global.relay.metered.ca:80 d6c23a4588758a745c82928c tTfRSBOEAY3ZpBLu',
+    'turn:global.relay.metered.ca:80?transport=tcp d6c23a4588758a745c82928c tTfRSBOEAY3ZpBLu',
+    'turn:global.relay.metered.ca:443 d6c23a4588758a745c82928c tTfRSBOEAY3ZpBLu',
+    'turns:global.relay.metered.ca:443?transport=tcp d6c23a4588758a745c82928c tTfRSBOEAY3ZpBLu'
   ];
 
   var sigList = loadSig();
@@ -1806,18 +1811,12 @@ window.__QR_SOURCES = [
 
   $('ice-urls').value = (function () {
     var raw = null;
-    try { raw = localStorage.getItem('p2p_ice_list_v4'); } catch (e) {}
+    try { raw = localStorage.getItem('p2p_ice_list_v5'); } catch (e) {}
     return raw;
-  })() || [
-    'stun:stun.miwifi.com:3478',
-    'stun:stun.cloudflare.com:3478',
-    'stun:global.stun.twilio.com:3478',
-    'stun:stun.chat.bilibili.com:3478',
-    'stun:stun.l.google.com:19302'
-  ].join('\n');
+  })() || DEFAULT_ICE.join('\n');
   try { $('metered-url').value = localStorage.getItem('p2p_metered_url') || ''; } catch (e) {}
   $('ice-urls').addEventListener('change', function () {
-    try { localStorage.setItem('p2p_ice_list_v4', $('ice-urls').value); } catch (e) {}
+    try { localStorage.setItem('p2p_ice_list_v5', $('ice-urls').value); } catch (e) {}
     L.log('ICE 服务器列表已保存，下次连接生效');
   });
 
@@ -1845,7 +1844,7 @@ window.__QR_SOURCES = [
       var cur = ($('ice-urls').value || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean)
         .filter(function (x) { return x.indexOf('openrelay') < 0 && lines.indexOf(x) < 0; });
       $('ice-urls').value = lines.concat(cur).join('\n');
-      try { localStorage.setItem('p2p_ice_list_v4', $('ice-urls').value); } catch (e2) {}
+      try { localStorage.setItem('p2p_ice_list_v5', $('ice-urls').value); } catch (e2) {}
       try { localStorage.setItem('p2p_metered_url', u); } catch (e2) {}
       L.log('已获取 TURN 并写入 ICE 列表（置顶生效）：' + lines.join('  ；  '));
       L.notice('TURN 已写入本页。注意：两端页面都要各取一次（或手动把生成的 turn 行复制到另一端），并刷新页面后重新连接。', 'ok');
