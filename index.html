@@ -19,24 +19,29 @@ body{margin:0;min-height:100vh;color:var(--ink);
              linear-gradient(180deg,#f4f8ff 0%,#fafbff 45%,#f8f9ff 100%);
 }
 button{font-family:inherit;cursor:pointer}
-.wrap{max-width:1060px;margin:0 auto;padding:20px 18px 40px}
-.topnav{display:flex;justify-content:center;gap:34px;margin-bottom:18px;flex-wrap:wrap}
-.topnav .tab{appearance:none;border:0;border-bottom:2px solid transparent;background:none;
-  color:#64748b;padding:5px 2px 9px;font-size:14px;display:inline-flex;align-items:center;gap:7px}
-.topnav .tab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.wrap{max-width:1060px;margin:0 auto;padding:22px 18px 44px}
+.topnav{display:flex;justify-content:center;gap:6px;margin:0 auto 20px;flex-wrap:wrap;
+  width:max-content;max-width:100%;padding:5px;background:rgba(255,255,255,.82);border:1px solid rgba(222,232,250,.9);
+  border-radius:15px;box-shadow:0 8px 26px rgba(59,110,246,.07);backdrop-filter:blur(8px)}
+.topnav .tab{appearance:none;border:0;background:none;color:#64748b;padding:9px 17px;font-size:14px;
+  display:inline-flex;align-items:center;gap:7px;border-radius:11px;white-space:nowrap;transition:background .16s,color .16s,box-shadow .16s}
+.topnav .tab:hover{color:var(--blue);background:#f2f6ff}
+.topnav .tab.on{color:var(--blue);background:var(--soft2);font-weight:600;box-shadow:0 2px 9px rgba(59,110,246,.12)}
 .topnav .tab svg{width:16px;height:16px;flex:none}
-.card{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:0 0 20px;margin-bottom:16px;overflow:hidden}
-.card-head{display:flex;align-items:center;gap:12px;padding:15px 24px 13px;position:relative}
+.card{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:0 0 22px;margin-bottom:18px;overflow:hidden;border:1px solid rgba(231,236,245,.85)}
+.card-head{display:flex;align-items:center;gap:14px;padding:16px 24px;position:relative;min-height:76px;flex-wrap:wrap}
+.card-head>*{flex-shrink:0}
 .card-head .wave{position:absolute;left:0;right:0;bottom:0;height:52px;pointer-events:none;opacity:.55}
-.card-head.wave-bg{background:linear-gradient(120deg,#eef5ff 0%,#e9f0ff 45%,#f0ecff 100%);min-height:74px;align-items:center}
+.card-head.wave-bg{background:linear-gradient(120deg,#eef5ff 0%,#e9f0ff 45%,#f0ecff 100%);min-height:80px;align-items:center}
 .card-head.wave-bg>*{position:relative;z-index:1}
+.card-head b{white-space:nowrap}
 .device{display:flex;align-items:center;gap:9px}
 .device .ico{width:36px;height:36px;border-radius:11px;background:var(--soft2);color:var(--blue);display:flex;align-items:center;justify-content:center}
 .device .lb{font-size:11px;color:var(--sub);line-height:1.2}
-.device .nm{font-size:14px;font-weight:600;display:flex;align-items:center;gap:5px}
+.device .nm{font-size:14px;font-weight:600;display:flex;align-items:center;gap:5px;white-space:nowrap}
 .device .nm input{border:0;background:none;font:inherit;font-weight:600;color:var(--ink);width:150px;outline:none;padding:0}
-.head-deco{flex:1;display:flex;justify-content:center;align-items:center;opacity:.9}
-.head-right{display:flex;align-items:center;gap:10px;font-size:12px}
+.head-deco{flex:1 1 30px;min-width:20px;display:flex;justify-content:center;align-items:center;opacity:.9}
+.head-right{display:flex;align-items:center;gap:10px;font-size:12px;margin-left:auto;white-space:nowrap}
 .status{display:inline-flex;align-items:center;gap:6px;color:var(--ok);background:#e9f9ef;border-radius:20px;padding:3px 10px;font-size:11px}
 .status .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(22,163,74,.14)}
 .status.off{color:var(--sub);background:#f1f5f9}
@@ -67,13 +72,15 @@ button{font-family:inherit;cursor:pointer}
 .badge-ico{width:48px;height:48px;border-radius:14px;background:var(--soft2);color:var(--blue);
   display:flex;align-items:center;justify-content:center;margin-bottom:12px}
 .right h2{margin:0 0 16px;font-size:18px;font-weight:600}
-.pair-input{width:100%;max-width:280px;height:42px;border:1px solid #e2e8f2;border-radius:10px;
-  padding:0 14px;font-size:16px;letter-spacing:3px;font-weight:600;color:var(--ink);background:#fbfcff;outline:none;text-align:center}
-.pair-input:focus{border-color:var(--blue);background:#fff}
-.pair-input::placeholder{color:#b6c0ce;font-size:13px;letter-spacing:0;font-weight:400}
-.btn-join{width:100%;max-width:280px;margin-top:10px;height:42px;border:0;border-radius:10px;
-  background:#edf3ff;color:var(--blue);font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn-join:hover{background:#e2ebff}
+.pair-input{width:100%;max-width:280px;height:46px;border:1px solid #dfe7f4;border-radius:12px;
+  padding:0 14px;font-size:17px;letter-spacing:5px;font-weight:700;color:var(--blue);background:#fbfcff;outline:none;
+  text-align:center;text-transform:uppercase;caret-color:var(--blue);transition:border-color .16s,box-shadow .16s}
+.pair-input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(59,110,246,.12)}
+.pair-input::placeholder{color:#aeb9c9;font-size:13px;letter-spacing:0;font-weight:400;text-transform:none}
+.btn-join{width:100%;max-width:280px;margin-top:10px;height:44px;border:0;border-radius:12px;
+  background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;font-size:14px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 16px rgba(59,110,246,.2)}
+.btn-join:hover{filter:brightness(1.05)}
 .tip{font-size:11px;color:var(--sub);margin-top:10px}
 .foot-card{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:15px 22px;margin-bottom:16px}
 .foot-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -120,22 +127,50 @@ h3{font-size:13px;color:var(--sub);font-weight:600;margin:0 0 8px}
 .selected-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .selected-head b{font-size:15px}
 .selected-head .link-btn{font-size:12px}
-#chat-log{height:min(56vh,520px);min-height:300px;overflow-y:auto;background:#fbfcff;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.chat-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:8px 14px;
+  background:var(--soft);border:1px solid #e4edff;border-radius:11px;font-size:12px;color:var(--sub)}
+.chat-meta b{color:var(--ink);font-weight:600}
+.chat-meta .sep{color:#cbd5e1}
+#chat-log{height:min(56vh,520px);min-height:320px;overflow-y:auto;background:linear-gradient(180deg,#fbfcff,#f7faff);
+  border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .chat-empty{margin:auto;text-align:center;color:#94a3b8;padding:40px 10px}
-.chat-empty svg{width:40px;height:40px;margin-bottom:8px;opacity:.6}
-.chat-empty p{margin:4px 0;font-size:13px}
-.chat-empty .small{font-size:11px}
-.msg{max-width:82%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word;font-size:13px}
-.msg.me{align-self:flex-end;background:var(--blue);color:#fff}
-.msg.you{align-self:flex-start;background:#eef3fb}
-.msg.sys{align-self:center;background:none;color:var(--sub);font-size:11px}
-.msg .t{font-size:10px;opacity:.65;margin-left:8px}
-.chat-bar{display:flex;align-items:center;gap:10px;margin-top:12px}
-.chat-bar input[type=text]{flex:1;font-family:inherit;font-size:13px;height:42px;border-radius:10px;background:#fbfcff}
-.chat-bar .send{width:42px;height:42px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
-.chat-bar .ico-btn{width:38px;height:38px;border:0;background:none;color:var(--sub);display:flex;align-items:center;justify-content:center;flex:none}
-.chat-bar .ico-btn:hover{color:var(--blue)}
-video{width:100%;background:#0f172a;border-radius:10px;display:block}
+.chat-empty svg{width:46px;height:46px;margin-bottom:10px;opacity:.55;color:var(--blue)}
+.chat-empty p{margin:4px 0;font-size:14px;color:#64748b}
+.chat-empty .small{font-size:11.5px;color:#94a3b8}
+.msg{max-width:76%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.6}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;
+  border-bottom-right-radius:5px;box-shadow:0 5px 14px rgba(59,110,246,.22)}
+.msg.you{align-self:flex-start;background:#fff;color:var(--ink);border:1px solid var(--line);
+  border-bottom-left-radius:5px;box-shadow:0 2px 8px rgba(30,58,138,.05)}
+.msg.sys{align-self:center;background:rgba(148,163,184,.12);color:var(--sub);font-size:11.5px;padding:4px 12px;border-radius:99px;max-width:90%}
+.msg .t{display:block;font-size:10px;opacity:.6;margin-top:4px;text-align:right}
+.chat-bar{display:flex;align-items:center;gap:6px;margin-top:12px;background:#fff;border:1px solid #dfe7f4;
+  border-radius:14px;padding:6px;box-shadow:0 2px 10px rgba(30,58,138,.04);transition:border-color .16s,box-shadow .16s}
+.chat-bar:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,110,246,.12)}
+.chat-bar input[type=text]{flex:1;width:auto;border:0;background:transparent;font-family:inherit;font-size:14px;height:38px;padding:0 8px}
+.chat-bar input[type=text]:focus{border:0;box-shadow:none}
+.chat-bar .send{width:40px;height:40px;border:0;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 12px rgba(59,110,246,.24)}
+.chat-bar .send:hover{filter:brightness(1.06)}
+.chat-bar .ico-btn{width:38px;height:38px;border:0;background:none;color:var(--sub);display:flex;align-items:center;justify-content:center;flex:none;border-radius:9px}
+.chat-bar .ico-btn:hover{color:var(--blue);background:var(--soft)}
+/* 屏幕共享：只有一个画面（发起方看本地预览，接收方看发起方画面） */
+.screen-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;
+  background:var(--soft);border:1px solid #e4edff;border-radius:12px;padding:10px 14px;font-size:12px;color:var(--sub)}
+.screen-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--blue);
+  background:#fff;border:1px solid #d8e5ff;border-radius:99px;padding:3px 11px}
+.screen-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.screen-tag .dot.off{background:#cbd5e1}
+.screen-bar .spacer{flex:1}
+.screen-frame{position:relative;background:radial-gradient(600px 300px at 50% 45%,#1e293b,#0b1220);
+  border-radius:16px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 12px 30px rgba(15,23,42,.18)}
+.screen-frame video{width:100%;height:100%;object-fit:contain;background:transparent;display:block}
+.screen-frame video.empty{display:none}
+.screen-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;color:#94a3b8;text-align:center;padding:20px;pointer-events:none}
+.screen-placeholder svg{width:52px;height:52px;opacity:.65;color:#93b4ff}
+.screen-placeholder b{color:#e2e8f0;font-size:15px;font-weight:600}
+.screen-placeholder span{font-size:12px}
 .vlabel{font-size:11px;color:var(--sub);margin-bottom:5px}
 .tabs-sub{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px}
 .tabs-sub .tab{border:0;border-bottom:2px solid transparent;background:none;color:var(--sub);padding:7px 12px;font-size:13px}
@@ -259,9 +294,9 @@ label.field{display:block;font-size:12px;color:var(--sub);margin:10px 0 5px}
           <div class="badge-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
           <h2>接收文件</h2>
           <div class="lan-only" style="width:100%;display:flex;flex-direction:column;align-items:center">
-            <input class="pair-input" id="code-files" placeholder="输入 6 位取件码" maxlength="6" autocomplete="off" spellcheck="false">
+            <input class="pair-input" id="code-files" placeholder="输入 6 位大写取件码" maxlength="6" autocomplete="off" spellcheck="false">
             <button class="btn-join" id="btn-recv-code">接收 →</button>
-            <div class="tip">输入取件码，或扫描对方二维码</div>
+            <div class="tip">仅大写字母与数字，或扫描对方二维码</div>
           </div>
           <div class="https-only https-guide">
             <div class="gi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
@@ -345,9 +380,9 @@ label.field{display:block;font-size:12px;color:var(--sub);margin:10px 0 5px}
           <div class="badge-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
           <h2>加入会话</h2>
           <div class="lan-only" style="width:100%;display:flex;flex-direction:column;align-items:center">
-            <input class="pair-input" id="code-chat" placeholder="输入 6 位房间码" maxlength="6" autocomplete="off" spellcheck="false">
+            <input class="pair-input" id="code-chat" placeholder="输入 6 位大写房间码" maxlength="6" autocomplete="off" spellcheck="false">
             <button class="btn-join" id="btn-join-chat">加入 →</button>
-            <div class="tip">也可扫描对方二维码加入</div>
+            <div class="tip">仅大写字母与数字，也可扫码加入</div>
           </div>
           <div class="https-only https-guide">
             <div class="gi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
@@ -378,12 +413,14 @@ label.field{display:block;font-size:12px;color:var(--sub);margin:10px 0 5px}
     <div class="card hide" data-state="active">
       <div class="card-head wave-bg">
         <svg class="wave" viewBox="0 0 1000 52" preserveAspectRatio="none"><path d="M0 34 C160 10 300 48 480 30 C660 12 820 44 1000 22 L1000 52 L0 52 Z" fill="#dce8ff"/></svg>
-        <b style="font-size:16px">文本消息</b> <span style="font-size:12px;color:var(--sub)">房间码 <span id="chat-room-code">—</span></span>
-        <span style="flex:1"></span><span class="status"><i class="dot"></i>P2P 直连</span>
-        <button class="btn-danger-soft" data-close-room>关闭房间</button>
-        <div style="position:absolute;right:24px;top:52px;font-size:11px;color:var(--sub);z-index:1">疑似局域网直连 · RTT <span id="chat-rtt">-</span> <button class="link-btn" id="btn-goto-diag" style="font-size:11px">⌄</button></div>
+        <div class="device"><div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <div><div class="nm">文本消息</div><div class="lb">房间码 <span id="chat-room-code">—</span></div></div></div>
+        <div class="head-deco"><svg width="120" height="34" viewBox="0 0 120 34" fill="none"><path d="M6 26C30 6 70 6 112 16" stroke="#93b4ff" stroke-width="1.3" stroke-dasharray="3 4"/><path d="M84 11l16 5-11 11-2-8-8-1z" fill="#4f7cff"/></svg></div>
+        <div class="head-right"><span class="status"><i class="dot"></i>P2P 直连</span>
+          <button class="btn-danger-soft" data-close-room>关闭房间</button></div>
       </div>
       <div class="inner">
+        <div class="chat-meta"><span>疑似局域网直连</span><span class="sep">·</span><span>RTT <b id="chat-rtt">-</b></span><span class="sep">·</span><button class="link-btn" id="btn-goto-diag">查看链路诊断 ⌄</button></div>
         <div id="chat-log"><div class="chat-empty" id="chat-empty">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <p>可以开始聊天了</p><p class="small">双方都可以发送文字和图片</p>
@@ -425,9 +462,9 @@ label.field{display:block;font-size:12px;color:var(--sub);margin:10px 0 5px}
           <div class="badge-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
           <h2>观看屏幕</h2>
           <div class="lan-only" style="width:100%;display:flex;flex-direction:column;align-items:center">
-            <input class="pair-input" id="code-media" placeholder="输入 6 位房间码" maxlength="6" autocomplete="off" spellcheck="false">
+            <input class="pair-input" id="code-media" placeholder="输入 6 位大写房间码" maxlength="6" autocomplete="off" spellcheck="false">
             <button class="btn-join" id="btn-watch-code">观看 →</button>
-            <div class="tip">支持屏幕共享与摄像头音视频</div>
+            <div class="tip">由发起方共享画面，输入大写取件码观看</div>
           </div>
           <div class="https-only https-guide">
             <div class="gi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
@@ -441,14 +478,16 @@ label.field{display:block;font-size:12px;color:var(--sub);margin:10px 0 5px}
     <div class="card hide" data-state="waiting">
       <div class="card-head wave-bg">
         <svg class="wave" viewBox="0 0 1000 52" preserveAspectRatio="none"><path d="M0 34 C160 10 300 48 480 30 C660 12 820 44 1000 22 L1000 52 L0 52 Z" fill="#dce8ff"/></svg>
-        <b style="font-size:16px">共享屏幕</b> <span style="font-size:12px;color:var(--sub)">房间码 <span data-code>—</span></span>
-        <span style="flex:1"></span><span class="status warn"><i class="dot"></i>等待接收方</span>
-        <button class="btn-danger-soft" data-close-room>关闭房间</button>
+        <div class="device"><div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <div><div class="nm">共享屏幕</div><div class="lb">房间码 <span data-code>—</span></div></div></div>
+        <div class="head-deco"><svg width="120" height="34" viewBox="0 0 120 34" fill="none"><path d="M6 26C30 6 70 6 112 16" stroke="#93b4ff" stroke-width="1.3" stroke-dasharray="3 4"/><path d="M84 11l16 5-11 11-2-8-8-1z" fill="#4f7cff"/></svg></div>
+        <div class="head-right"><span class="status warn"><i class="dot"></i>等待观看方</span>
+          <button class="btn-danger-soft" data-close-room>关闭房间</button></div>
       </div>
       <div class="inner">
         <div id="secure-warn" class="note hide">屏幕共享 / 摄像头需要 HTTPS 或 localhost。用 <code>http://192.168.x.x</code> 打开时浏览器会拒绝，请改用 localhost 或 HTTPS。</div>
-        <div class="row" style="margin-bottom:8px"><button class="btn-main" id="btn-share-pre">开始屏幕共享</button><button class="btn-soft" id="btn-cam-pre">开始麦克风</button></div>
-        <div class="sub-note" style="text-align:left">对方加入后即可选择共享整个屏幕、窗口或标签页</div>
+        <div class="row" style="margin-bottom:8px"><button class="btn-main" id="btn-share-pre">开始屏幕共享</button><button class="btn-soft" id="btn-cam-pre">开始摄像头</button></div>
+        <div class="sub-note" style="text-align:left">由发起方共享画面，对方加入后只能观看你的屏幕</div>
         <div class="fold-head" data-fold>▼ 房间码与二维码</div>
         <div class="code-panel" data-fold-body>
           <div class="info"><div class="hint">对方输入房间码、扫码或打开链接即可观看</div>
@@ -461,13 +500,32 @@ label.field{display:block;font-size:12px;color:var(--sub);margin:10px 0 5px}
     <div class="card hide" data-state="active">
       <div class="card-head wave-bg">
         <svg class="wave" viewBox="0 0 1000 52" preserveAspectRatio="none"><path d="M0 34 C160 10 300 48 480 30 C660 12 820 44 1000 22 L1000 52 L0 52 Z" fill="#dce8ff"/></svg>
-        <b style="font-size:16px">共享屏幕</b> <span style="font-size:12px;color:var(--sub)">房间码 <span id="media-room-code">—</span></span>
-        <span style="flex:1"></span><span class="status"><i class="dot"></i>P2P 直连</span>
-        <button class="btn-danger-soft" data-close-room>关闭房间</button>
+        <div class="device"><div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <div><div class="nm">共享屏幕</div><div class="lb">房间码 <span id="media-room-code">—</span></div></div></div>
+        <div class="head-deco"><svg width="120" height="34" viewBox="0 0 120 34" fill="none"><path d="M6 26C30 6 70 6 112 16" stroke="#93b4ff" stroke-width="1.3" stroke-dasharray="3 4"/><path d="M84 11l16 5-11 11-2-8-8-1z" fill="#4f7cff"/></svg></div>
+        <div class="head-right"><span class="status"><i class="dot"></i>P2P 直连</span>
+          <button class="btn-danger-soft" data-close-room>关闭房间</button></div>
       </div>
       <div class="inner">
-        <div class="row" style="margin-bottom:10px"><button class="primary" id="btn-share">共享屏幕</button><button class="sm" id="btn-cam">摄像头+麦克风</button><button class="sm" id="btn-mic">关闭麦克风</button><button class="danger" id="btn-stop-media">停止媒体</button><span style="flex:1"></span><span style="font-size:12px;color:var(--sub)" id="media-status">未开启</span></div>
-        <div class="grid2"><div><div class="vlabel">对方画面</div><video id="remote-video" autoplay playsinline></video></div><div><div class="vlabel">我的预览</div><video id="local-video" autoplay playsinline muted></video></div></div>
+        <div class="screen-bar">
+          <span class="screen-tag" id="screen-tag"><i class="dot off"></i><span>共享画面</span></span>
+          <span id="media-status">未开启</span>
+          <span class="spacer"></span>
+          <div class="row" id="media-host-btns">
+            <button class="primary" id="btn-share">共享屏幕</button>
+            <button class="sm" id="btn-cam">摄像头+麦克风</button>
+            <button class="sm" id="btn-mic">关闭麦克风</button>
+            <button class="danger" id="btn-stop-media">停止媒体</button>
+          </div>
+        </div>
+        <div class="screen-frame" id="screen-frame">
+          <video id="screen-video" autoplay playsinline muted class="empty"></video>
+          <div class="screen-placeholder" id="screen-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <b id="screen-ph-title">等待共享画面</b>
+            <span id="screen-ph-sub">由发起方选择要共享的屏幕、窗口或标签页</span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -580,7 +638,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     peer: null, roomPeer: null, sigConn: null, sigId: '', sigReady: false,
     pendingJoin: null, autoJoinCode: '', autoJoinKind: 'files', joinRetry: 0,
     remoteStream: new MediaStream(), localStream: new MediaStream(),
-    screen: null, cam: null, micMuted: false,
+    screen: null, cam: null, micMuted: false, mediaHost: false,
     sendQueue: [], sending: null, recv: null, files: {},
     resumeRecv: {}, chunkMeta: null, zipEntries: [], noSubtleWarned: false,
     statsTimer: null, pingTimer: null, rtt: 0,
@@ -811,7 +869,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var servers = getIceServers();
     S.pc = new RTCPeerConnection({ iceServers: servers, iceCandidatePoolSize: 0 });
     S.remoteStream = new MediaStream();
-    $('remote-video').srcObject = S.remoteStream;
+    syncScreenVideo();
     S.pc.onicecandidate = function (e) {
       if (e.candidate) log('ICE 候选: ' + e.candidate.candidate.slice(0, 90));
       else log('ICE 候选收集完成');
@@ -834,7 +892,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     S.pc.ontrack = function (e) {
       log('收到远端 ' + e.track.kind + ' 轨道');
       S.remoteStream.addTrack(e.track);
-      $('remote-video').srcObject = S.remoteStream;
+      syncScreenVideo();
     };
     // 预留音视频 transceiver：一次 SDP 握手后即可随时 replaceTrack，无需重新协商
     S.videoSender = S.pc.addTransceiver('video', { direction: 'sendrecv' }).sender;
@@ -903,6 +961,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     });
   }
   function makeOffer() {
+    // 生成 Offer 的一端为发起方：屏幕共享只由发起方单向共享
+    S.mediaHost = true;
+    updateMediaRoleUI();
     createPC();
     createChannel();
     return S.pc.createOffer().then(function (o) {
@@ -914,6 +975,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     });
   }
   function makeAnswer(offerSdp) {
+    S.mediaHost = false;
+    updateMediaRoleUI();
     createPC();
     return S.pc.setRemoteDescription({ type: 'offer', sdp: offerSdp }).then(function () {
       return S.pc.createAnswer();
@@ -1339,18 +1402,45 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
   }
 
-  /* ---------- 媒体 ---------- */
+  /* ---------- 媒体：由发起方单向共享，只显示一个画面 ---------- */
+  function syncScreenVideo() {
+    var v = $('screen-video');
+    if (!v) return;
+    var host = !!S.mediaHost;
+    var stream = host ? (S.screen || S.cam) : S.remoteStream;
+    var hasVideo = !!(stream && stream.getVideoTracks && stream.getVideoTracks().length);
+    v.muted = host;
+    if (v.srcObject !== stream) v.srcObject = stream || null;
+    v.classList.toggle('empty', !hasVideo);
+    var tag = $('screen-tag');
+    if (tag) {
+      var dot = tag.querySelector('.dot'), txt = tag.querySelector('span');
+      if (dot) dot.classList.toggle('off', !hasVideo);
+      if (txt) txt.textContent = host ? '我的共享画面' : '对方共享的画面';
+    }
+    var title = $('screen-ph-title'), sub = $('screen-ph-sub');
+    if (title) title.textContent = host ? '点击「共享屏幕」开始' : '等待发起方共享画面';
+    if (sub) sub.textContent = host ? '选择整个屏幕、窗口或标签页，对方将看到这个画面' : '由发起方选择要共享的屏幕、窗口或标签页';
+    if (!host) $('media-status').textContent = hasVideo ? '正在观看对方共享' : '等待发起方共享';
+    if (hasVideo && v.play) { try { v.play().catch(function () {}); } catch (e) {} }
+  }
+  function updateMediaRoleUI() {
+    var hostBtns = $('media-host-btns');
+    if (hostBtns) hostBtns.classList.toggle('hide', !S.mediaHost);
+    syncScreenVideo();
+  }
   function stopAllMedia() {
     if (S.screen) { S.screen.getTracks().forEach(function (t) { t.stop(); }); S.screen = null; }
     if (S.cam) { S.cam.getTracks().forEach(function (t) { t.stop(); }); S.cam = null; }
-    $('local-video').srcObject = null;
     [S.videoSender, S.audioSender].forEach(function (s) {
       if (s) { try { s.replaceTrack(null); } catch (e) {} }
     });
-    $('media-status').textContent = '未开启';
+    $('media-status').textContent = S.mediaHost ? '未开启' : '等待发起方共享';
     $('btn-mic').textContent = '关闭麦克风';
+    syncScreenVideo();
   }
   async function shareScreen() {
+    if (!S.mediaHost) { log('只有发起方可以共享屏幕', true); return; }
     if (!S.pc || !S.videoSender) { log('请先建立连接', true); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
       log('当前环境不支持屏幕共享（需 HTTPS 或 localhost）', true); return;
@@ -1360,8 +1450,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (S.cam) { S.cam.getTracks().forEach(function (t) { t.stop(); }); S.cam = null; }
       S.screen = stream;
       await S.videoSender.replaceTrack(stream.getVideoTracks()[0]);
-      $('local-video').srcObject = stream;
       $('media-status').textContent = '正在共享屏幕';
+      syncScreenVideo();
       log('已开始共享屏幕（无需重新协商）', true);
       stream.getVideoTracks()[0].onended = function () {
         if (S.screen === stream) stopAllMedia();
@@ -1371,6 +1461,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
   }
   async function startCam() {
+    if (!S.mediaHost) { log('只有发起方可以开启摄像头', true); return; }
     if (!S.pc || !S.videoSender) { log('请先建立连接', true); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       log('当前环境不支持摄像头（需 HTTPS 或 localhost）', true); return;
@@ -1381,8 +1472,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       S.cam = stream; S.micMuted = false;
       await S.videoSender.replaceTrack(stream.getVideoTracks()[0]);
       await S.audioSender.replaceTrack(stream.getAudioTracks()[0]);
-      $('local-video').srcObject = stream;
       $('media-status').textContent = '摄像头 + 麦克风已开启';
+      syncScreenVideo();
       log('已开启摄像头与麦克风', true);
     } catch (e) {
       log('摄像头开启失败: ' + (e && e.message ? e.message : e), true);
@@ -1718,6 +1809,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       case 'created':
         S.roomCode = m.room;
         S.hostMode = true;
+        S.mediaHost = true;
+        updateMediaRoleUI();
         setState('waiting');
         if (S.roomKind === 'files' && !S.sending && S.sendQueue.length) {
           S.sending = S.sendQueue.shift();
@@ -1797,7 +1890,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (!S.peer || !S.peer.open) { toast('公共信令尚未连通，请稍候再试'); return; }
     var picked = S.picked.slice();
     closeRoom(true);
-    S.roomCode = randCode(); S.roomKind = kind; S.hostMode = true;
+    S.roomCode = randCode(); S.roomKind = kind; S.hostMode = true; S.mediaHost = true;
     if (kind === 'files') {
       enqueueFiles(picked);
       renderPicked();
@@ -1820,7 +1913,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
   function joinRoom(code, kind) {
     code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-    if (code.length !== 6) { toast('请输入 6 位取件码'); return; }
+    if (code.length !== 6) { toast('请输入 6 位大写取件码'); return; }
+    S.mediaHost = false;
+    updateMediaRoleUI();
     if (!S.peer || !S.peer.open) {
       S.pendingJoin = { code: code, kind: kind };
       toast('正在连接公共信令，连通后自动加入 ' + code);
@@ -1841,6 +1936,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     S.roomCode = m.room;
     S.roomKind = m.kind || S.joinKind || 'files';
     S.hostMode = !!m.first;
+    S.mediaHost = !!m.first;
+    updateMediaRoleUI();
     $('chat-room-code').textContent = S.roomCode;
     $('media-room-code').textContent = S.roomCode;
     setState('active');
@@ -1874,7 +1971,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (S.roomPeer) { try { S.roomPeer.destroy(); } catch (e) {} S.roomPeer = null; }
     disconnect();
     S.roomCode = ''; S.roomKind = ''; S.roomState = 'entry';
-    S.hostMode = false; S.inviteTarget = ''; S.picked = [];
+    S.hostMode = false; S.mediaHost = false; S.inviteTarget = ''; S.picked = [];
+    updateMediaRoleUI();
     S.sendQueue = [];
     $('send-list').innerHTML = '<div class="sub-note">发送队列为空</div>';
     $('recv-list').innerHTML = '<div class="sub-note">暂无接收记录</div>';
@@ -2058,6 +2156,19 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     renderPicked();
     $('send-list').innerHTML = '<div class="sub-note">发送队列为空</div>';
   };
+  // 取件码输入：自动转大写并只保留 A-Z / 0-9，粘贴同样生效
+  ['code-files', 'code-chat', 'code-media'].forEach(function (id) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      var pos = this.selectionStart;
+      var up = (this.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      if (this.value !== up) {
+        this.value = up;
+        try { this.setSelectionRange(pos, pos); } catch (e) {}
+      }
+    });
+  });
   $('btn-gen-code').onclick = function () { createRoom('files'); };
   $('btn-recv-code').onclick = function () { joinRoom($('code-files').value, 'files'); };
   $('code-files').addEventListener('keydown', function (e) { if (e.key === 'Enter') joinRoom(this.value, 'files'); });
@@ -2383,6 +2494,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     applyQRInput(m2[1]);
   });
   updatePaneStates();
+  updateMediaRoleUI();
   log('公共信令模式已就绪：6 位取件码自动牵线，当前 ICE 服务器 ' + S.iceList.length + ' 个。', true);
   (function loadPeer() {
     var urls = [
