@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2P 文件快传 · 扫码即取</title>
+<meta name="description" content="基于 WebRTC 的点对点文件互传：发送方生成链接与二维码，接收方扫码即可下载，文件不经过任何服务器。">
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --ink:#12161c; --ink2:#5b6572; --ink3:#8a94a1;
+  --line:#e4e8ee; --brand:#1a6dff; --brand-ink:#0b4bb8; --brand-soft:#eaf1ff;
+  --ok:#12805c; --ok-soft:#e6f5ef; --warn:#9a5b00; --warn-soft:#fdf1de; --err:#b3261e; --err-soft:#fdeceb;
+  --r:14px; --sp:16px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 44px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;flex:0 0 auto;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:.5px}
+.brand h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px}
+.brand p{margin:1px 0 0;font-size:13px;color:var(--ink2)}
+.statusbar{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px 7px 11px;min-height:40px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ink3);flex:0 0 auto}
+.dot.ok{background:var(--ok)} .dot.warn{background:#e08a00} .dot.err{background:var(--err)}
+.dot.live{background:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+#status-text{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw}
+#status-text small{display:block;font-weight:400;font-size:12px;color:var(--ink2)}
+.notice{border-radius:12px;padding:11px 14px;font-size:14px;margin:0 0 14px;border:1px solid var(--line);background:var(--brand-soft);color:var(--brand-ink)}
+.notice.err{background:var(--err-soft);border-color:#f2c9c6;color:var(--err)}
+.notice.ok{background:var(--ok-soft);border-color:#bfe4d5;color:var(--ok)}
+.notice.warn{background:var(--warn-soft);border-color:#f0dcb8;color:var(--warn)}
+.hide{display:none !important}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){ .grid.cols{grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr)} }
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h2{font-size:15px;margin:0 0 12px;font-weight:650;display:flex;align-items:center;gap:8px}
+.card h2 .tag{margin-left:auto}
+.sub{font-size:13px;color:var(--ink2);margin:0 0 12px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#eef1f5;color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.tag.live{background:var(--brand-soft);color:var(--brand-ink);border-color:#c9dcff}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:#bfe4d5}
+.tag.off{background:#f0f2f5;color:var(--ink3)}
+.tag.err{background:var(--err-soft);color:var(--err);border-color:#f2c9c6}
+button{font:inherit;font-size:15px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);
+  padding:0 15px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){border-color:#c9d3e0;background:#fafbfd}
+button:focus-visible{outline:3px solid #a9c8ff;outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+button.primary:hover:not(:disabled){background:#1860e0;border-color:#1860e0}
+button.ghost{background:transparent}
+button.sm{min-height:36px;font-size:14px;padding:0 12px;border-radius:9px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.tight{gap:6px}
+input[type=text]{font:inherit;font-size:15px;padding:0 12px;min-height:44px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);min-width:0;width:100%}
+input[type=text]:focus-visible{outline:3px solid #a9c8ff;outline-offset:1px;border-color:var(--brand)}
+textarea{font:inherit;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px 12px;
+  border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);width:100%;min-height:88px;resize:vertical}
+label{font-size:13px;color:var(--ink2)}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:40px}
+.check input{width:19px;height:19px;flex:0 0 auto}
+.drop{border:2px dashed #c6d2e2;border-radius:var(--r);background:#fbfcfe;padding:26px 16px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover{border-color:var(--brand);background:#f7faff}
+.drop:focus-visible{outline:3px solid #a9c8ff;outline-offset:2px}
+.drop.hot{border-color:var(--brand);background:var(--brand-soft)}
+.drop b{display:block;font-size:17px;margin-bottom:4px}
+.drop span{font-size:13.5px;color:var(--ink2)}
+.drop .icons{font-size:26px;line-height:1;margin-bottom:8px;color:var(--brand);font-weight:700}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stat{flex:1 1 auto;min-width:104px;background:#f7f9fc;border:1px solid var(--line);border-radius:11px;padding:8px 11px}
+.stat i{display:block;font-style:normal;font-size:12px;color:var(--ink3)}
+.stat b{font-size:15px;font-variant-numeric:tabular-nums}
+ul.files{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+ul.files li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.fmeta{display:flex;align-items:center;gap:10px;min-width:0}
+.fmeta .fn{min-width:0;flex:1}
+.fmeta .fn b{display:block;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmeta .fn small{color:var(--ink2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.bar{height:7px;border-radius:99px;background:#edf0f4;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .18s linear}
+.bar.done i{background:var(--ok)}
+.fprog{font-size:12.5px;color:var(--ink2);margin-top:6px;font-variant-numeric:tabular-nums}
+ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.plain li{display:flex;align-items:center;gap:10px;font-size:13.5px;border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:#fff}
+ul.plain li .txt{min-width:0;flex:1}
+ul.plain li .txt b{font-weight:600;display:block;font-size:14px}
+ul.plain li .txt code{font-size:12px;color:var(--ink3);word-break:break-all}
+.icon-btn{min-height:36px;font-size:13.5px;padding:0 11px;background:#f5f7fa}
+.qrbox{display:grid;gap:12px;justify-items:center;text-align:center}
+.qr{width:212px;height:212px;max-width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}
+.qr svg,.qr canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.linkline{width:100%;display:flex;gap:8px;align-items:center}
+.linkline code{flex:1;min-width:0;font-size:12.5px;background:#f5f7fa;border:1px solid var(--line);border-radius:10px;padding:9px 10px;word-break:break-all;text-align:left;color:var(--ink2)}
+.idline{display:flex;gap:8px;align-items:center;width:100%}
+.idline b{flex:1;min-width:0;font-size:15px;word-break:break-all;text-align:left}
+.hint{font-size:12.5px;color:var(--ink3);text-align:left;width:100%}
+details{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+details:first-of-type{border-top:0;margin-top:0;padding-top:0}
+summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ink2);min-height:36px;display:flex;align-items:center}
+summary:focus-visible{outline:3px solid #a9c8ff;outline-offset:2px;border-radius:6px}
+details[open] summary{margin-bottom:10px}
+details .inner{font-size:13.5px;color:var(--ink2)}
+ol.help,ul.help{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+#log{margin-top:10px;max-height:190px;overflow:auto;background:#0f1520;color:#cfe0f5;border-radius:11px;padding:10px 12px;
+  font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.65;word-break:break-all}
+#log div+div{margin-top:2px}
+footer{margin-top:22px;font-size:12.5px;color:var(--ink3);text-align:center}
+.pill-list{display:grid;gap:8px}
+.conn{border:1px solid var(--line);border-radius:12px;padding:11px;background:#fff}
+.conn .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.conn .head b{font-size:14px}
+.conn .head .tag{margin-left:auto}
+.conn .who{font-size:12.5px;color:var(--ink3);word-break:break-all;margin-top:3px}
+.empty{font-size:13.5px;color:var(--ink3);padding:6px 2px}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
+@media (max-width:520px){
+  .wrap{padding:14px 12px 36px}
+  #status-text{max-width:52vw;font-size:13.5px}
+  .card{padding:14px}
+  .drop{padding:22px 12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">P2P</div>
+      <div>
+        <h1 id="page-title">文件快传 · 发送方</h1>
+        <p id="role-caption">拖入文件，生成二维码，对方扫码即可取件</p>
+      </div>
+    </div>
+    <div class="statusbar">
+      <span class="dot" id="dot" aria-hidden="true"></span>
+      <span id="status-text" role="status" aria-live="polite">正在准备…</span>
+    </div>
+  </header>
+
+  <p class="notice hide" id="notice" role="alert"></p>
+
+  <!-- ============ 发送方视图 ============ -->
+  <section id="view-send">
+    <div class="grid cols">
+      <div class="col" style="display:grid;gap:14px;min-width:0">
+
+        <div class="card">
+          <h2>待发送内容 <span class="tag" id="files-tag">未选择</span></h2>
+          <p class="sub">把文件或多个文件夹直接拖进下方虚线框；也可以点击框体或按钮选择。内容只在本机内存中，接收方点了才推送。</p>
+          <div class="drop" id="dropzone" role="button" tabindex="0" aria-label="拖拽文件或文件夹，或按回车选择文件">
+            <div class="icons" aria-hidden="true">+</div>
+            <b>拖拽文件 / 文件夹到此处</b>
+            <span>支持整个文件夹并保留目录结构；单个文件上限取决于内存与浏览器</span>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button type="button" id="pick-file">选择文件</button>
+            <button type="button" id="pick-dir">选择文件夹</button>
+            <button type="button" id="clear-files" class="ghost">清空列表</button>
+            <input type="file" id="input-file" multiple hidden>
+            <input type="file" id="input-dir" webkitdirectory directory multiple hidden>
+          </div>
+          <div class="stats">
+            <div class="stat"><i>文件数</i><b id="st-count">0</b></div>
+            <div class="stat"><i>总大小</i><b id="st-size">0 B</b></div>
+            <div class="stat"><i>已送出</i><b id="st-sent">0 B</b></div>
+          </div>
+          <ul class="files" id="send-files"></ul>
+          <p class="empty" id="send-files-empty">还没有内容。拖进来后会立即出现在下方列表，并可单独移除。</p>
+        </div>
+
+        <div class="card">
+          <h2>取件方 <span class="tag" id="peers-tag">0 个连接</span></h2>
+          <p class="sub">同一个二维码可被多人扫描，每个打开链接的人都会出现在这里，互不影响。</p>
+          <div class="pill-list" id="conns"></div>
+          <p class="empty" id="conns-empty">暂无取件方接入。把右侧二维码发给对方即可，对方无需注册、无需填写任何编码。</p>
+        </div>
+      </div>
+
+      <div class="col" style="display:grid;gap:14px;min-width:0">
+        <div class="card">
+          <h2>取件二维码 <span class="tag live" id="qr-tag">等待连接</span></h2>
+          <div class="qrbox">
+            <div class="qr" id="qrcode" aria-label="取件二维码"></div>
+            <div class="idline">
+              <b id="send-id">正在获取连接码…</b>
+              <button type="button" class="sm" id="copy-id" disabled>复制码</button>
+            </div>
+            <div class="linkline">
+              <code id="share-url">—</code>
+              <button type="button" class="sm" id="copy-link" disabled>复制链接</button>
+            </div>
+            <div class="row" style="width:100%">
+              <button type="button" class="primary" id="open-recv" disabled>打开取件页自测</button>
+            </div>
+            <p class="hint">手机用系统相机或任意扫码工具扫上面的码即可打开取件页。刷新本页会生成新的二维码与连接码，旧链接随即失效。</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>传输概况</h2>
+          <ul class="plain">
+            <li><span class="txt"><b>当前信令服务器</b><code id="info-sig">—</code></span><span class="tag" id="info-sig-n">—</span></li>
+            <li><span class="txt"><b>链路类型</b><code id="info-link">等待接入</code></span></li>
+            <li><span class="txt"><b>累计送出</b><code id="info-out">0 B</code></span><span class="tag" id="info-speed">待机</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 取件方视图 ============ -->
+  <section id="view-recv" class="hide">
+    <div class="grid cols">
+      <div class="col" style="display:grid;gap:14px;min-width:0">
+        <div class="card">
+          <h2>对方分享的文件 <span class="tag" id="recv-tag">等待清单</span></h2>
+          <p class="sub" id="recv-sub">正在连接发送方，连通后文件清单会自动出现在这里，点击单个文件即可单独下载。</p>
+          <div class="row">
+            <button type="button" class="primary" id="dl-all" disabled>全部下载</button>
+            <button type="button" id="pick-dst" disabled>保存到指定文件夹</button>
+            <button type="button" class="ghost" id="reload-list" disabled>重新获取清单</button>
+          </div>
+          <ul class="files" id="recv-files"></ul>
+          <p class="empty" id="recv-files-empty">尚未收到文件清单。</p>
+          <div class="stats">
+            <div class="stat"><i>文件数</i><b id="r-st-count">0</b></div>
+            <div class="stat"><i>总大小</i><b id="r-st-size">0 B</b></div>
+            <div class="stat"><i>已接收</i><b id="r-st-recv">0 B</b></div>
+            <div class="stat"><i>实时速率</i><b id="r-st-speed">0 B/s</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="col" style="display:grid;gap:14px;min-width:0">
+        <div class="card">
+          <h2>连接信息</h2>
+          <ul class="plain">
+            <li><span class="txt"><b>信令服务器</b><code id="r-info-sig">—</code></span><span class="tag" id="r-info-sig-n">—</span></li>
+            <li><span class="txt"><b>链路类型</b><code id="r-info-link">—</code></span><span class="tag" id="r-info-tag">未连接</span></li>
+            <li><span class="txt"><b>本端连接码</b><code id="r-info-me">—</code></span></li>
+            <li><span class="txt"><b>发送方连接码</b><code id="r-info-peer">—</code></span></li>
+          </ul>
+          <details>
+            <summary>手动填写发送方连接码</summary>
+            <div class="inner">
+              <p>若二维码打不开、或发送方刷新过页面，可在此手动填入对方连接码。</p>
+              <div class="row">
+                <input type="text" id="r-peer-input" placeholder="例如 p2p-8f3k2a1c" autocomplete="off" spellcheck="false" style="flex:1 1 180px">
+                <button type="button" id="r-connect">连接</button>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="card">
+          <h2>保存说明</h2>
+          <p class="sub" id="save-hint">浏览器出于安全限制无法直接写入任意目录：默认逐个文件下载。若需要保留对方发来的目录结构，请在 Chrome / Edge 上点“保存到指定文件夹”，选定后文件会边收边写盘，大文件不占内存。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 公共：高级设置与日志 ============ -->
+  <section class="card" style="margin-top:14px">
+    <details>
+      <summary>信令与网络高级设置</summary>
+      <div class="inner">
+        <p style="margin-top:0">页面启动时会同时向下列每一路信令发起握手，先接通者胜出、其余自动关闭；该路掉线时按整个列表重新竞速。信令只负责牵线，文件始终走点对点通道。</p>
+        <ul class="plain" id="sig-list"></ul>
+        <div class="row" style="margin-top:10px">
+          <input type="text" id="sig-input" placeholder="自建 peerjs-server 地址，例如 https://my-signal.example.com/" style="flex:1 1 260px" autocomplete="off" spellcheck="false">
+          <button type="button" id="sig-add">添加信令</button>
+        </div>
+        <p style="margin-bottom:6px">ICE 服务器（每行一条；TURN 写法：<code>turn:host:3478 用户名 密码</code>）</p>
+        <textarea id="ice-urls" spellcheck="false"></textarea>
+        <div class="row" style="margin-top:8px">
+          <input type="text" id="metered-url" placeholder="metered.ca 接口地址（注册免费账号后，复制 turn/credentials 接口地址，含 apiKey 参数）" style="flex:1 1 260px" autocomplete="off" spellcheck="false">
+          <button type="button" id="metered-fetch">获取 TURN</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input type="text" id="relay-url" placeholder="云中继兜底地址（可选；WebRTC 15 秒未打通时自动启用，例 https://p2p-file-relay.xxx.workers.dev）" style="flex:1 1 260px" autocomplete="off" spellcheck="false">
+        </div>
+        <label class="check"><input type="checkbox" id="auto-retry" checked> 全部信令不可用时自动重试</label>
+        <ul class="help">
+          <li>GitHub Pages 部署：把本文件命名为 <code>index.html</code> 放到仓库根目录，在仓库 Settings 中开启 Pages 即可；Pages 自带 HTTPS，加密信令可正常使用。</li>
+          <li>免费免注册的 PeerJS 协议信令长期稳定者极少，若列表全部不可用，按仓库 <code>peerjs/peerjs-server</code> 部署一个到自己的服务后把域名填进上方输入框。</li>
+          <li>双方都在对称 NAT 后（公司网、校园网、手机蜂窝网络的 CGNAT）时，STUN 打洞大概率失败，必须有 TURN 中继兜底。列表里的 openrelay 免费 TURN 已基本失效；稳定方案是自建 coturn：在任意有公网 IP 的 VPS 上安装，防火墙放行 3478/TCP+UDP 与 49152-65535/UDP，然后把 <code>turn:服务器IP:3478 用户名 密码</code> 填进上方 ICE 列表（Docker 一行：<code>docker run -d --network host coturn/coturn -n --lt-cred-mech --user myuser:mypass --realm=example.com</code>）。</li>
+          <li>免自建的高成功率方法：给路由器和手机都开启 IPv6。国内三大运营商蜂窝网络已普遍分配公网 IPv6，家宽开启 IPv6 后两端可直接用 v6 地址直连，无需打洞、无需中继。</li>
+          <li>免注册的 openrelay TURN 已停用（旧凭据失效，无法获得 relay 候选）。免自建的可行方案：在 metered.ca 注册免费账号（含每月免费中继流量），在控制台拿到“TURN credentials 接口地址”（形如 <code>https://你的应用.metered.live/api/v1/turn/credentials?apiKey=xxx</code>），粘贴到下方输入框点“获取 TURN”，会自动写入上方 ICE 列表并保存；两端页面都要执行一次，凭据默认 24 小时有效，过期后重新点一次。</li>
+          <li>云中继兜底：在下方填入你部署的 Workers 中继地址（见仓库 relay-worker 目录）。二维码链接会带上随机 room 号；WebRTC 打通则直连（优先），15 秒仍未打通自动切换为经中继转发，连接码旁会显示「云中继转发」。注意 workers.dev 域名在部分大陆网络下不可直连，如遇"中继连接失败"请给 Worker 绑定自定义域名。</li>
+          <li>本页面是纯静态文件，不含后端、不收集数据；文件只在两个浏览器之间直接传输（启用云中继兜底时除外）。</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>运行日志</summary>
+      <div id="log" role="log"></div>
+    </details>
+  </section>
+
+  <footer>传输期间请保持本页面处于打开状态；移动端切到后台可能被系统中断。</footer>
+</div>
+<script>
+/* ===== 外部库加载：多 CDN 依次回退，全部失败时页面仍可用（降级为手动复制连接码） ===== */
+(function () {
+  function loadScript(urls, check, done) {
+    var i = 0;
+    (function next() {
+      if (check()) { done(true); return; }
+      if (i >= urls.length) { done(false); return; }
+      var s = document.createElement('script');
+      s.src = urls[i++];
+      s.async = false;
+      s.onload = function () { check() ? done(true) : next(); };
+      s.onerror = function () { s.remove(); next(); };
+      document.head.appendChild(s);
+    })();
+  }
+  window.__loadLib = function (name, urls, check, done) {
+    if (check()) { done(true); return; }
+    loadScript(urls, check, function (ok) { done(ok); });
+  };
+})();
+window.__PEER_SOURCES = [
+  'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+  'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'
+];
+window.__QR_SOURCES = [
+  'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
+  'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js',
+  'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js'
+];
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var CHUNK = 256 * 1024;               // 数据块 256KB
+  var HIGH_WATER = 8 * 1024 * 1024;     // 发送缓冲高水位
+  var SIG_TIMEOUT = 20000;              // 单路信令握手超时
+  var STORE_KEY = 'p2p_signal_list_v2';
+  var STORE_ICE = 'p2p_ice_list_v4';
+  var MAX_LIST_ROWS = 400;              // 列表最多渲染行数，超出折叠汇总
+
+  var Q = new URLSearchParams(location.search);
+  var ROLE = Q.get('r') === 'r' ? 'recv' : 'send';
+  var TARGET = (Q.get('peer') || '').trim();
+  var ROOM = (Q.get('room') || '').trim();
+
+  var DEFAULT_SIG = [
+    { id: 'cloud', name: 'PeerJS Cloud（官方免费，推荐）', url: 'https://0.peerjs.com/' }
+  ];
+  var DEFAULT_ICE = [
+    'stun:stun.miwifi.com:3478',
+    'stun:stun.cloudflare.com:3478',
+    'stun:global.stun.twilio.com:3478',
+    'stun:stun.chat.bilibili.com:3478',
+    'stun:stun.l.google.com:19302'
+  ];
+
+  var sigList = loadSig();
+  var peers = [];            // 竞速中的 Peer 实例
+  var peer = null;           // 胜出的 Peer
+  var activeSig = null;      // 胜出的信令配置
+  var myId = '';
+  var wantId = '';           // 发送方期望使用的连接码
+  var idTries = 0;
+  var fatalStop = false;
+
+  /* ---------------- 通用工具 ---------------- */
+  function log(msg) {
+    var box = $('log');
+    var d = document.createElement('div');
+    var t = new Date();
+    d.textContent = '[' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':' + pad(t.getSeconds()) + '] ' + msg;
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+    while (box.children.length > 250) box.removeChild(box.firstChild);
+  }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function notice(text, kind) {
+    var n = $('notice');
+    n.textContent = text;
+    n.className = 'notice' + (kind ? ' ' + kind : '');
+  }
+  function clearNotice() { $('notice').className = 'notice hide'; }
+  function setStatus(text, kind, sub) {
+    $('status-text').textContent = text;
+    $('dot').className = 'dot' + (kind ? ' ' + kind : '');
+    var small = $('status-text').querySelector('small');
+    if (small) small.remove();
+    if (sub) {
+      var s = document.createElement('small');
+      s.textContent = sub;
+      $('status-text').appendChild(s);
+    }
+  }
+  function fmtSize(b) {
+    if (!isFinite(b) || b < 0) return '未知';
+    if (b < 1024) return b + ' B';
+    var u = ['KB', 'MB', 'GB', 'TB'], v = b / 1024, i = 0;
+    while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+    return (v >= 10 ? v.toFixed(1) : v.toFixed(2)) + ' ' + u[i];
+  }
+  function fmtSpeed(bps) { return fmtSize(bps) + '/s'; }
+  function shortId(id) { return id && id.length > 18 ? id.slice(0, 10) + '…' + id.slice(-5) : (id || '—'); }
+  function rand(n) {
+    var s = 'abcdefghjkmnpqrstuvwxyz23456789', o = '';
+    var buf = new Uint8Array(n);
+    (window.crypto || window.msCrypto).getRandomValues(buf);
+    for (var i = 0; i < n; i++) o += s[buf[i] % s.length];
+    return o;
+  }
+  function safeName(p) { return p || '未命名'; }
+
+  function loadSig() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length) return arr;
+      }
+    } catch (e) {}
+    return DEFAULT_SIG.slice();
+  }
+  function saveSig() { try { localStorage.setItem(STORE_KEY, JSON.stringify(sigList)); } catch (e) {} }
+  function loadIce() {
+    try { var raw = localStorage.getItem(STORE_ICE); if (raw) return raw; } catch (e) {}
+    return DEFAULT_ICE.join('\n');
+  }
+  function parseIce() {
+    var lines = ($('ice-urls').value || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    var out = [];
+    lines.forEach(function (line) {
+      var m = line.split(/\s+/);
+      var url = m[0];
+      if (!/^(stun|turn|transports?):/i.test(url)) return;
+      var item = { urls: url };
+      if (m[1]) item.username = m[1];
+      if (m[2]) item.credential = m[2];
+      out.push(item);
+    });
+    if (!out.length) out = DEFAULT_ICE.map(function (u) { return { urls: u }; });
+    return out;
+  }
+  function parseSigUrl(url, name) {
+    var u;
+    try { u = new URL(url, location.href); } catch (e) { return null; }
+    if (!/^https?:$/.test(u.protocol)) return null;
+    var path = u.pathname || '/';
+    return { id: 'u' + Date.now().toString(36), name: name || u.hostname, url: u.origin + path };
+  }
+  function renderSig() {
+    var ul = $('sig-list');
+    ul.textContent = '';
+    sigList.forEach(function (item) {
+      var li = document.createElement('li');
+      var txt = document.createElement('span');
+      txt.className = 'txt';
+      var b = document.createElement('b'); b.textContent = item.name;
+      var code = document.createElement('code'); code.textContent = item.url;
+      txt.appendChild(b); txt.appendChild(code);
+      var tag = document.createElement('span'); tag.className = 'tag';
+      if (activeSig && activeSig.id === item.id) { tag.className = 'tag live'; tag.textContent = '使用中'; }
+      else if (item.failed) { tag.className = 'tag err'; tag.textContent = '本次失败'; }
+      else { tag.textContent = '待命'; }
+      li.appendChild(txt); li.appendChild(tag);
+      if (item.id.indexOf('cloud') !== 0) {
+        var del = document.createElement('button');
+        del.type = 'button'; del.className = 'icon-btn'; del.textContent = '删除';
+        del.addEventListener('click', function () {
+          sigList = sigList.filter(function (x) { return x.id !== item.id; });
+          saveSig(); renderSig();
+        });
+        li.appendChild(del);
+      }
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------------- 信令竞速（多路并行，先通者胜） ---------------- */
+  function makePeer(cfg, id) {
+    var u;
+    try { u = new URL(cfg.url); } catch (e) { return null; }
+    var secure = u.protocol === 'https:';
+    var opts = {
+      key: 'peerjs',
+      host: u.hostname,
+      path: u.pathname || '/',
+      secure: secure,
+      debug: 0,
+      config: { iceServers: parseIce() },
+      port: u.port ? parseInt(u.port, 10) : (secure ? 443 : 80)
+    };
+    try { return new Peer(id, opts); } catch (e) { return null; }
+  }
+
+  function raceOne(cfg, id) {
+    return new Promise(function (resolve, reject) {
+      var p = makePeer(cfg, id);
+      if (!p) { reject(new Error('地址无效: ' + cfg.url)); return; }
+      peers.push(p);
+      var settled = false;
+      var timer = setTimeout(function () { finish(new Error('握手超时')); }, SIG_TIMEOUT);
+      function finish(err) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (err) { try { p.destroy(); } catch (e) {} reject(err); }
+        else {
+          var idx = peers.indexOf(p);
+          if (idx >= 0 && p !== peer) peers.splice(idx, 1);
+          resolve(p);
+        }
+      }
+      p.on('open', function () { finish(null); });
+      p.on('error', function (err) {
+        var type = err && err.type;
+        if (type === 'peer-unavailable') return;
+        finish(new Error(cfg.name + ': ' + (err && err.message ? err.message : type)));
+      });
+      p.on('disconnected', function () { if (!settled) finish(new Error('连接中断')); });
+    });
+  }
+
+  function startSignaling(round) {
+    fatalStop = false;
+    closePeers();
+    sigList.forEach(function (s) { s.failed = false; });
+    var usable = sigList.filter(function (s) { return s.enabled !== false; });
+    if (!usable.length) {
+      setStatus('信令列表为空', 'err', '请在高级设置里至少添加一个信令地址');
+      return Promise.resolve();
+    }
+    if (ROLE === 'send' && !wantId) wantId = 'p2p-' + rand(8);
+    setStatus('正在竞速连接 ' + usable.length + ' 路信令…', 'warn', round > 1 ? ('第 ' + round + ' 轮重试') : '并行探测，先通者胜');
+    renderSig();
+
+    return new Promise(function (resolve) {
+      var settledCount = 0, lastErr = null, doneAny = false;
+      usable.forEach(function (cfg) {
+        raceOne(cfg, ROLE === 'send' ? wantId : undefined).then(function (p) {
+          if (doneAny) { try { p.destroy(); } catch (e) {} return; }
+          doneAny = true;
+          peer = p; activeSig = cfg;
+          peers = peers.filter(function (x) {
+            if (x !== peer) { try { x.destroy(); } catch (e) {} return false; }
+            return true;
+          });
+          bindPeer(peer);
+          resolve(true);
+        }).catch(function (e) {
+          if (doneAny) return;
+          settledCount++;
+          cfg.failed = true;
+          lastErr = e;
+          log('信令不可用：' + (e && e.message ? e.message : e));
+          renderSig();
+          if (settledCount >= usable.length) resolve(false);
+        });
+      });
+    }).then(function (ok) {
+      if (ok) return true;
+      if ($('auto-retry') && $('auto-retry').checked) {
+        var wait = Math.min(60, 5 * round);
+        setStatus('所有信令均不可用，' + wait + ' 秒后自动重试', 'err', lastErr ? lastErr.message : '');
+        setTimeout(function () { if ($('auto-retry').checked) startSignaling(round + 1); }, wait * 1000);
+      } else {
+        setStatus('所有信令均不可用', 'err', '可在高级设置里添加自建 peerjs-server 地址');
+      }
+      return false;
+    });
+  }
+
+  function closePeers() {
+    peers.forEach(function (p) { if (p !== peer) { try { p.destroy(); } catch (e) {} } });
+    peers = [];
+  }
+
+  function bindPeer(p) {
+    function handleOpen(id) {
+      myId = id;
+      $('info-sig').textContent = activeSig.name + '  ' + activeSig.url;
+      $('info-sig-n').textContent = '共 ' + sigList.length + ' 路';
+      renderSig();
+      if (ROLE === 'send') { if (window.__p2pCtx.__onSendReady) window.__p2pCtx.__onSendReady(id); }
+      else if (window.__p2pCtx.__onSelfReady) window.__p2pCtx.__onSelfReady(id);
+    }
+    p.on('open', handleOpen);
+    if (p.open && p.id) handleOpen(p.id);
+
+    p.on('connection', function (c) { if (ROLE === 'send' && window.__p2pCtx.__onIncomingConn) window.__p2pCtx.__onIncomingConn(c); });
+    p.on('disconnected', function () {
+      if (fatalStop) return;
+      setStatus('与信令的连接中断，正在重连…', 'warn');
+      log('信令断开，尝试 reconnect');
+      try { p.reconnect(); } catch (e) {}
+      setTimeout(function () { if (!p || p.destroyed || !p.open) startSignaling(1); }, 6000);
+    });
+    p.on('close', function () { if (!fatalStop) startSignaling(1); });
+    p.on('error', function (err) {
+      var type = err && err.type;
+      if (type === 'unavailable-id' && ROLE === 'send' && idTries < 4) {
+        idTries++;
+        wantId = 'p2p-' + rand(8);
+        log('连接码已被占用，更换为 ' + wantId + ' 后重试');
+        try { p.destroy(); } catch (e) {}
+        peer = null;
+        startSignaling(1);
+        return;
+      }
+      if (type === 'peer-unavailable') {
+        if (ROLE === 'recv') {
+          setStatus('发送方不在线', 'err', '请确认对方页面处于打开状态，或核对连接码后重连');
+          notice('发送方连接码不在线：请让对方保持页面打开，或扫描最新的二维码。', 'err');
+          if (window.__p2pCtx.__recvTag) window.__p2pCtx.__recvTag('发送方离线', 'err');
+        }
+        return;
+      }
+      log('信令错误：' + (err && err.message ? err.message : type));
+      if (['network', 'server-error', 'socket-error', 'socket-closed', 'ssl-unavailable', 'browser-incompatible'].indexOf(type) >= 0) {
+        setStatus('信令异常：' + type + '，正在切换其它信令…', 'err');
+        try { p.destroy(); } catch (e) {}
+        peer = null;
+        startSignaling(1);
+      }
+    });
+  }
+
+  window.__p2p = { log: log, notice: notice, setStatus: setStatus, fmtSize: fmtSize, fmtSpeed: fmtSpeed };
+  window.__p2pCtx = {
+    ROLE: ROLE, TARGET: TARGET, ROOM: ROOM, CHUNK: CHUNK, HIGH_WATER: HIGH_WATER,
+    getPeer: function () { return peer; },
+    setPeer: function (p) { peer = p; },
+    sig: function () { return { list: sigList, active: activeSig }; },
+    myId: function () { return myId; },
+    parseIce: parseIce,
+    startSignaling: startSignaling,
+    MAX_LIST_ROWS: MAX_LIST_ROWS,
+    shortId: shortId, safeName: safeName, rand: rand, $: $
+  };
+
+  /* 云中继兜底工具：地址规范化 + WebSocket 连接包装（伪装成 DataConnection） */
+  window.__RelayUtil = {
+    normalize: function (v) {
+      if (!v) return '';
+      v = String(v).trim();
+      if (!v) return '';
+      if (/^https:\/\//i.test(v)) v = 'wss://' + v.slice(8);
+      else if (/^http:\/\//i.test(v)) v = 'ws://' + v.slice(7);
+      else if (!/^wss?:/i.test(v)) v = 'wss://' + v;
+      try {
+        var u = new URL(v);
+        if (!u.pathname || u.pathname === '/') u.pathname = '/ws';
+        return u.origin + u.pathname;
+      } catch (e) { return ''; }
+    },
+    wsUrl: function (base, room, key) {
+      var b = this.normalize(base);
+      if (!b || !room) return '';
+      return b + '?room=' + encodeURIComponent(room) + (key ? '&key=' + encodeURIComponent(key) : '');
+    },
+    randomRoom: function () {
+      var cs = 'abcdefghjkmnpqrstuvwxyz23456789', s = '';
+      for (var i = 0; i < 24; i++) s += cs[Math.floor(Math.random() * cs.length)];
+      return s;
+    },
+    makeConn: function (ws, peerId) {
+      ws.binaryType = 'arraybuffer';
+      var handlers = { open: [], data: [], close: [], error: [] };
+      var c = {
+        open: false, peer: peerId || '', relay: true,
+        on: function (ev, fn) { if (handlers[ev]) handlers[ev].push(fn); },
+        send: function (d) {
+          if (!c.open) throw new Error('中继通道未打开');
+          if (d && typeof d === 'object' && !(d instanceof ArrayBuffer) && !ArrayBuffer.isView(d)) ws.send(JSON.stringify(d));
+          else ws.send(d);
+        },
+        close: function () { try { ws.close(); } catch (e) {} }
+      };
+      ws.onopen = function () { c.open = true; handlers.open.forEach(function (f) { f(); }); };
+      ws.onmessage = function (ev) {
+        if (typeof ev.data === 'string') {
+          var o;
+          try { o = JSON.parse(ev.data); } catch (e) { return; }
+          handlers.data.forEach(function (f) { f(o); });
+        } else {
+          handlers.data.forEach(function (f) { f(ev.data); });
+        }
+      };
+      ws.onclose = function () { c.open = false; handlers.close.forEach(function (f) { f(); }); };
+      ws.onerror = function () { handlers.error.forEach(function (f) { f(new Error('中继连接异常')); }); };
+      return c;
+    }
+  };
+})();
+</script>
+
+<script>
+/* ================= 发送方 ================= */
+(function () {
+  'use strict';
+  var C = window.__p2pCtx, L = window.__p2p;
+  var $ = C.$;
+  if (C.ROLE !== 'send') return;
+  function notice(text, kind) { L.notice(text, kind); }
+  function clearNotice() { $('notice').className = 'notice hide'; }
+  function setStatus(text, kind, sub) { L.setStatus(text, kind, sub); }
+  function log(msg) { L.log(msg); }
+  function fmtSize(b) { return L.fmtSize(b); }
+  function fmtSpeed(b) { return L.fmtSpeed(b); }
+
+  var items = [];                 // {path,name,size,type,file}
+  var conns = [];                 // 取件方连接记录
+  var seq = 0;
+  var outTotal = 0, lastSample = { t: Date.now(), b: 0, v: 0 };
+
+  /* ---------- 二维码与分享链接 ---------- */
+  var RELAY_ROOM = (window.__RelayUtil ? window.__RelayUtil.randomRoom() : ('r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12)));
+  function shareUrl(id) {
+    var u;
+    try { u = new URL(location.href); } catch (e) { u = new URL('https://example.com/'); }
+    var base = u.origin + u.pathname;
+    return base + '?r=r&peer=' + encodeURIComponent(id) + '&room=' + RELAY_ROOM;
+  }
+  function renderQR(text) {
+    var box = $('qrcode');
+    box.textContent = '';
+    if (typeof window.qrcode !== 'function') {
+      var tip = document.createElement('p');
+      tip.className = 'hint';
+      tip.style.textAlign = 'center';
+      tip.textContent = '二维码组件加载失败（网络受限）。请改用下方链接：长按复制或发送到手机浏览器打开。';
+      box.appendChild(tip);
+      $('qr-tag').textContent = '仅链接可用';
+      $('qr-tag').className = 'tag err';
+      return;
+    }
+    var qr = window.qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    $('qr-tag').textContent = '可直接扫描';
+    $('qr-tag').className = 'tag live';
+  }
+
+  C.__onSendReady = function (id) {
+    var link = shareUrl(id);
+    $('send-id').textContent = id;
+    $('share-url').textContent = link;
+    ['copy-id', 'copy-link', 'open-recv'].forEach(function (k) { $(k).disabled = false; });
+    renderQR(link);
+    setStatus('已就绪，把二维码发给对方即可', 'ok', '本端连接码 ' + id + ' · 信令 ' + C.sig().active.name);
+    notice('页面已连通信令服务器。对方扫码或打开链接后会自动出现在「取件方」里。', 'ok');
+    L.log('发送方就绪：' + id + '（' + C.sig().active.name + '）');
+    conns.forEach(broadcastList);
+    startRelayListen();
+  };
+
+  /* ---------- 云中继兜底（WebRTC 打不开时自动经 Workers 中继转发） ---------- */
+  var relayBase = '';
+  try { relayBase = localStorage.getItem('p2p_relay_url') || ''; } catch (e) {}
+  relayBase = window.__RelayUtil ? window.__RelayUtil.normalize(relayBase) : '';
+  var relayRec = null;
+  var relayWs = null;
+
+  function startRelayListen() {
+    if (!relayBase || !window.__RelayUtil || relayWs) return;
+    try {
+      var ws = new WebSocket(window.__RelayUtil.wsUrl(relayBase, RELAY_ROOM, ''));
+      relayWs = window.__RelayUtil.makeConn(ws, '中继取件方');
+    } catch (e) { relayWs = null; return; }
+    relayWs.on('data', function (d) {
+      if (!d || typeof d !== 'object') return;
+      if (d.t === 'peer-join') { onRelayPeer(); return; }
+      if (d.t === 'peer-left') { if (relayRec) dropConn(relayRec, '已离开（中继）'); return; }
+      if (relayRec) onSenderData(relayRec, d);
+    });
+    relayWs.on('close', function () {
+      relayWs = null;
+      if (relayRec) dropConn(relayRec, '中继连接已断开');
+      setTimeout(startRelayListen, 4000);
+    });
+    L.log('云中继监听已启动（room ' + C.shortId(RELAY_ROOM) + '）');
+  }
+
+  function onRelayPeer() {
+    var busy = conns.some(function (r) { return r.c && r.c.open && !r.c.relay; });
+    if (busy || relayRec || !relayWs || !relayWs.open) return;
+    conns.slice().forEach(function (r) {
+      if (!r.c.relay && !r.c.open) dropConn(r, 'WebRTC 未打通，改用云中继');
+    });
+    var c = relayWs;
+    relayRec = { c: c, idx: ++seq, label: '取件方 #' + seq + '（中继）', state: null, queue: [], running: false, els: {}, relay: true, lastSeen: Date.now() };
+    conns.push(relayRec);
+    renderConn(relayRec);
+    if (c.open) beginRelaySession(relayRec);
+    else c.on('open', function () { beginRelaySession(relayRec); });
+  }
+
+  function beginRelaySession(rec) {
+    paintConn(rec, '等待对方选择文件（云中继）', 'live');
+    if (rec.els.who) rec.els.who.textContent = '连接码 ' + shortPeers(rec) + ' · 云中继转发';
+    rec.beat = setInterval(function () {
+      if (!rec.c.open) { clearInterval(rec.beat); return; }
+      try { rec.c.send({ t: 'ping' }); } catch (e) {}
+      if (Date.now() - rec.lastSeen > 15000) paintConn(rec, '连接已中断', 'err');
+    }, 5000);
+    L.log(rec.label + ' 数据通道已打开（云中继转发）');
+    broadcastList(rec);
+    if (items.length) {
+      try { rec.c.send({ t: 'note', text: '在本页选择需要的文件，点“下载”即可取件。' }); } catch (e) {}
+    } else {
+      try { rec.c.send({ t: 'empty' }); } catch (e) {}
+      paintConn(rec, '本机还没有待发送内容', 'err');
+    }
+  }
+
+  /* ---------- 文件收集 ---------- */
+  function entryToFile(entry) {
+    return new Promise(function (res, rej) { entry.file(res, rej); });
+  }
+  function readDir(entry) {
+    var reader = entry.createReader();
+    var all = [];
+    return new Promise(function (res, rej) {
+      (function batch() {
+        reader.readEntries(function (list) {
+          if (!list.length) { res(all); return; }
+          all = all.concat(list);
+          batch();
+        }, rej);
+      })();
+    });
+  }
+  function walk(entry, base, depth) {
+    if (depth > 20) return Promise.resolve([]);
+    if (entry.isFile) {
+      return entryToFile(entry).then(function (f) {
+        return [{ file: f, path: base + entry.name, name: entry.name, size: f.size, type: f.type || 'application/octet-stream' }];
+      }).catch(function () { return []; });
+    }
+    if (entry.isDirectory) {
+      return readDir(entry).then(function (kids) {
+        return kids.reduce(function (chain, k) {
+          return chain.then(function (acc) {
+            return walk(k, base + entry.name + '/', depth + 1).then(function (more) { return acc.concat(more); });
+          });
+        }, Promise.resolve([]));
+      });
+    }
+    return Promise.resolve([]);
+  }
+
+  function addFiles(list) {
+    var added = 0, skipped = 0;
+    list.forEach(function (it) {
+      if (!it || !it.file) return;
+      if (items.length >= 5000) { skipped++; return; }
+      var exist = items.some(function (x) { return x.path === it.path && x.size === it.file.size; });
+      if (exist) return;
+      items.push({ file: it.file, path: it.path, name: it.name, size: it.size, type: it.type });
+      added++;
+    });
+    items.sort(function (a, b) { return a.path < b.path ? -1 : a.path > b.path ? 1 : 0; });
+    if (skipped) notice('文件数已达 5000 上限，超出部分未加入。', 'warn');
+    else if (added) clearNotice();
+    renderFiles();
+    if (added) {
+      conns.forEach(broadcastList);
+      L.log('新增 ' + added + ' 个文件，合计 ' + L.fmtSize(items.reduce(function (s, x) { return s + x.size; }, 0)));
+    }
+  }
+
+  function renderFiles() {
+    var ul = $('send-files');
+    ul.textContent = '';
+    var total = items.reduce(function (s, x) { return s + x.size; }, 0);
+    $('st-count').textContent = String(items.length);
+    $('st-size').textContent = L.fmtSize(total);
+    $('files-tag').textContent = items.length ? (items.length + ' 个文件 · ' + L.fmtSize(total)) : '未选择';
+    $('files-tag').className = items.length ? 'tag live' : 'tag';
+    $('send-files-empty').classList.toggle('hide', items.length > 0);
+    items.slice(0, C.MAX_LIST_ROWS).forEach(function (it, idx) {
+      var li = document.createElement('li');
+      var meta = document.createElement('div');
+      meta.className = 'fmeta';
+      var fn = document.createElement('div'); fn.className = 'fn';
+      var b = document.createElement('b'); b.textContent = it.name;
+      var sm = document.createElement('small'); sm.textContent = it.path + ' · ' + L.fmtSize(it.size);
+      fn.appendChild(b); fn.appendChild(sm);
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'icon-btn'; del.textContent = '移除';
+      del.addEventListener('click', function () {
+        items = items.filter(function (x) { return x !== it; });
+        renderFiles();
+        conns.forEach(broadcastList);
+      });
+      meta.appendChild(fn); meta.appendChild(del);
+      li.appendChild(meta);
+      ul.appendChild(li);
+    });
+    if (items.length > C.MAX_LIST_ROWS) {
+      var more = document.createElement('li');
+      var p = document.createElement('small');
+      p.textContent = '另有 ' + (items.length - C.MAX_LIST_ROWS) + ' 个文件未列出，取件方仍会收到完整清单。';
+      more.appendChild(p);
+      ul.appendChild(more);
+    }
+  }
+
+  function listFromDrop(dt) {
+    var entries = [], plain = [];
+    var its = dt && dt.items;
+    if (its && its.length && its[0] && its[0].webkitGetAsEntry) {
+      for (var i = 0; i < its.length; i++) {
+        if (its[i].kind !== 'file') continue;
+        var e = its[i].webkitGetAsEntry && its[i].webkitGetAsEntry();
+        if (e) entries.push(e);
+      }
+    } else if (dt && dt.files) {
+      for (var j = 0; j < dt.files.length; j++) {
+        var f = dt.files[j];
+        plain.push({ file: f, path: f.name, name: f.name, size: f.size, type: f.type || 'application/octet-stream' });
+      }
+    }
+    if (!entries.length) return Promise.resolve(plain);
+    return Promise.all(entries.map(function (e) { return walk(e, '', 0); })).then(function (arr) {
+      return arr.reduce(function (a, b) { return a.concat(b); }, []);
+    });
+  }
+
+  var dz = $('dropzone');
+  dz.addEventListener('click', function () { $('input-file').click(); });
+  dz.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('input-file').click(); }
+  });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    dz.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); dz.classList.add('hot'); });
+  });
+  ['dragleave', 'dragend'].forEach(function (ev) {
+    dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('hot'); });
+  });
+  dz.addEventListener('drop', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    dz.classList.remove('hot');
+    setStatus('正在读取拖入的内容…', 'warn');
+    listFromDrop(e.dataTransfer).then(function (list) {
+      addFiles(list);
+      setStatus(items.length ? '已就绪，把二维码发给对方即可' : '未识别到文件', items.length ? 'ok' : 'warn');
+    }).catch(function (err) {
+      L.log('读取拖入内容失败：' + (err && err.message ? err.message : err));
+      notice('读取拖入内容失败，请改用“选择文件 / 选择文件夹”按钮。', 'err');
+    });
+  });
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  $('pick-file').addEventListener('click', function () { $('input-file').click(); });
+  $('pick-dir').addEventListener('click', function () { $('input-dir').click(); });
+  function pickHandler(withPath) {
+    return function (e) {
+      addFiles(Array.prototype.map.call(e.target.files || [], function (f) {
+        var rel = withPath ? (f.webkitRelativePath || f.name) : f.name;
+        return { file: f, path: rel, name: f.name, size: f.size, type: f.type || 'application/octet-stream' };
+      }));
+      e.target.value = '';
+    };
+  }
+  var onFilePicked = pickHandler(false), onDirPicked = pickHandler(true);
+  $('input-file').addEventListener('change', onFilePicked);
+  $('input-file').addEventListener('input', onFilePicked);
+  $('input-dir').addEventListener('change', onDirPicked);
+  $('input-dir').addEventListener('input', onDirPicked);
+  $('clear-files').addEventListener('click', function () {
+    items = [];
+    renderFiles();
+    conns.forEach(broadcastList);
+    notice('列表已清空。', 'warn');
+  });
+
+  /* ---------- 复制与自测 ---------- */
+  function copy(text, btn, label) {
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+      L.notice('已复制' + label + '。', 'ok');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+    } else fallbackCopy(text, done);
+  }
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { L.notice('复制失败，请长按选中文本手动复制。', 'err'); }
+    document.body.removeChild(ta);
+  }
+  $('copy-id').addEventListener('click', function () { copy($('send-id').textContent, this, '连接码'); });
+  $('copy-link').addEventListener('click', function () { copy($('share-url').textContent, this, '取件链接'); });
+  $('open-recv').addEventListener('click', function () { window.open($('share-url').textContent, '_blank', 'noopener'); });
+
+  /* ---------- 取件方连接 ---------- */
+  function broadcastList(rec) {
+    if (!rec || !rec.c || !rec.c.open) return;
+    try {
+      rec.c.send({
+        t: 'list',
+        total: items.reduce(function (s, x) { return s + x.size; }, 0),
+        files: items.map(function (x, i) { return { i: i, path: x.path, name: x.name, size: x.size, type: x.type }; })
+      });
+    } catch (e) { L.log('清单下发失败：' + (e && e.message ? e.message : e)); }
+  }
+
+  C.__onIncomingConn = function (c) {
+    var rec = {
+      c: c, idx: ++seq, label: '取件方 #' + seq, state: null, queue: [], running: false,
+      els: {}
+    };
+    rec.lastSeen = Date.now();
+    conns.push(rec);
+    renderConn(rec);
+    rec.beat = setInterval(function () {
+      if (!c.open) { clearInterval(rec.beat); return; }
+      try { c.send({ t: 'ping' }); } catch (e) {}
+      if (Date.now() - rec.lastSeen > 15000) paintConn(rec, '连接已中断', 'err');
+    }, 5000);
+    if (c.peerConnection) describeLink(c, rec);
+    else setTimeout(function () { if (!c.open && c.peerConnection) describeLink(c, rec); }, 400);
+    c.on('open', function () {
+      rec.opened = true;
+      paintConn(rec, '等待对方选择文件', 'live');
+      describeLink(c, rec);
+      L.log(rec.label + ' 数据通道已打开');
+      broadcastList(rec);
+      if (items.length) {
+        try { c.send({ t: 'note', text: '在本页选择需要的文件，点“下载”即可取件。' }); } catch (e) {}
+      } else {
+        try { c.send({ t: 'empty' }); } catch (e) {}
+        paintConn(rec, '本机还没有待发送内容', 'err');
+      }
+    });
+    c.on('data', function (d) { onSenderData(rec, d); });
+    c.on('close', function () { dropConn(rec, '已离开'); });
+    c.on('error', function (e) { L.log(rec.label + ' 通道错误：' + (e && e.message ? e.message : e)); });
+  };
+
+  function dropConn(rec, why) {
+    if (rec.beat) clearInterval(rec.beat);
+    var i = conns.indexOf(rec);
+    if (i >= 0) conns.splice(i, 1);
+    if (typeof relayRec !== 'undefined' && rec === relayRec) relayRec = null;
+    if (rec.els.box && rec.els.box.parentNode) rec.els.box.parentNode.removeChild(rec.els.box);
+    updateConnMeta();
+    L.log(rec.label + ' ' + why);
+  }
+
+  function renderConn(rec) {
+    $('conns-empty').classList.add('hide');
+    var box = document.createElement('div');
+    box.className = 'conn';
+    var head = document.createElement('div'); head.className = 'head';
+    var b = document.createElement('b'); b.textContent = rec.label;
+    var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = '握手中';
+    head.appendChild(b); head.appendChild(tag);
+    var who = document.createElement('div'); who.className = 'who'; who.textContent = '连接码 ' + shortPeers(rec);
+    var bar = document.createElement('div'); bar.className = 'bar';
+    var fill = document.createElement('i'); bar.appendChild(fill);
+    var prog = document.createElement('div'); prog.className = 'fprog'; prog.textContent = '等待对方选择文件';
+    var row = document.createElement('div'); row.className = 'row tight'; row.style.marginTop = '8px';
+    var stop = document.createElement('button');
+    stop.type = 'button'; stop.className = 'sm ghost'; stop.textContent = '停止推送';
+    stop.addEventListener('click', function () {
+      rec.queue = [];
+      if (rec.state) { try { rec.c.send({ t: 'file-cancel', i: rec.state.i, reason: '发送方已停止' }); } catch (e) {} rec.state.aborted = true; }
+      paintConn(rec, '已停止推送', 'off');
+    });
+    var kick = document.createElement('button');
+    kick.type = 'button'; kick.className = 'sm'; kick.textContent = '重发清单';
+    kick.addEventListener('click', function () { broadcastList(rec); L.notice('已向' + rec.label + '重新下发清单。', 'ok'); });
+    row.appendChild(stop); row.appendChild(kick);
+    box.appendChild(head); box.appendChild(who); box.appendChild(bar); box.appendChild(prog); box.appendChild(row);
+    $('conns').appendChild(box);
+    rec.els = { box: box, tag: tag, who: who, bar: bar, fill: fill, prog: prog };
+    updateConnMeta();
+  }
+  function shortPeers(rec) { return rec.c && rec.c.peer ? C.shortId(rec.c.peer) : '对方'; }
+
+  function paintConn(rec, text, cls) {
+    if (!rec.els.tag) return;
+    rec.els.tag.textContent = text;
+    rec.els.tag.className = 'tag' + (cls ? ' ' + cls : '');
+    if (!rec.state) rec.els.prog.textContent = text;
+  }
+
+  function updateConnMeta() {
+    $('conns-empty').classList.toggle('hide', conns.length > 0);
+    $('peers-tag').textContent = conns.length + ' 个连接';
+    $('peers-tag').className = conns.length ? 'tag live' : 'tag';
+    if (conns.length && C.myId()) {
+      setStatus(conns.length + ' 位取件方已连接', 'ok', '在他们选择文件后会自动开始推送');
+    }
+  }
+
+  function describeLink(c, rec) {
+    try {
+      var pc = c.peerConnection;
+      if (!pc || !pc.getStats) return;
+      var settled = false;
+      var onFail = function () {
+        if (settled) return;
+        settled = true;
+        if (rec && rec.els && rec.els.tag) {
+          rec.els.tag.textContent = '打洞失败';
+          rec.els.tag.className = 'tag err';
+          if (rec.els.who) rec.els.who.textContent = '连接码 ' + shortPeers(rec) + ' · ICE 失败';
+        }
+        $('info-link').textContent = '打洞失败（ICE failed）';
+        L.log(rec.label + ' ICE 失败：双方可能都在对称 NAT 后（如手机流量 CGNAT）。需要 TURN 中继，或两端都开 IPv6 直连。');
+      };
+      try { pc.addEventListener('iceconnectionstatechange', function () { if (pc.iceConnectionState === 'failed') onFail(); }); } catch (e0) {}
+      try { pc.addEventListener('connectionstatechange', function () { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') onFail(); }); } catch (e1) {}
+      var show = function () {
+        if (settled) return;
+        pc.getStats().then(function (stats) {
+          var chosen = null;
+          stats.forEach(function (r) { if (r.type === 'candidate-pair' && (r.nominated || r.selected || r.state === 'succeeded')) chosen = r; });
+          if (!chosen) return;
+          var local = chosen.localCandidateId ? stats.get(chosen.localCandidateId) : null;
+          var rt = local && local.candidateType ? local.candidateType : '';
+          if (!rt) return;
+          settled = true;
+          var label = { host: '局域网直连', srflx: '公网直连（STUN 打洞）', relay: '中继转发（TURN）' }[rt] || ('已连接（' + rt + '）');
+          rec.els.who.textContent = '连接码 ' + shortPeers(rec) + ' · ' + label;
+          if (rec.els.tag.textContent === '握手中' || rec.els.tag.textContent === '打洞失败') {
+            rec.els.tag.textContent = '已连接';
+            rec.els.tag.className = 'tag live';
+          }
+          $('info-link').textContent = label;
+        }).catch(function () {});
+      };
+      [400, 1200, 2500, 5000, 9000, 15000].forEach(function (ms) { setTimeout(show, ms); });
+      setTimeout(function () {
+        if (settled) return;
+        pc.getStats().then(function (stats) {
+          var kinds = [];
+          stats.forEach(function (r) {
+            if (r.type === 'local-candidate' && r.candidateType && kinds.indexOf(r.candidateType) < 0) kinds.push(r.candidateType);
+          });
+          L.log('ICE 诊断（发送方）：本端候选 ' + (kinds.join(', ') || '无') + '，尚无成功链路。');
+          if (kinds.indexOf('srflx') < 0) L.log('未拿到公网映射候选（srflx）：STUN 不可达或被运营商拦截，检查 ICE 列表或换网。');
+          if (kinds.indexOf('relay') < 0) L.log('无 TURN 中继候选：若双方均为对称 NAT（如手机流量 CGNAT），必须配置可用的 TURN 才能连通。');
+          if (rec && rec.els && rec.els.tag) {
+            rec.els.tag.textContent = '打洞未成功';
+            rec.els.tag.className = 'tag err';
+          }
+          $('info-link').textContent = '打洞未成功（无可用链路）';
+        }).catch(function () {});
+      }, 12000);
+    } catch (e) {}
+  }
+
+  function toArrayBuffer(d) {
+    if (d instanceof ArrayBuffer) return d;
+    if (d && d.buffer instanceof ArrayBuffer) return d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength);
+    return null;
+  }
+
+  function onSenderData(rec, d) {
+    if (!d || typeof d !== 'object') return;
+    var m = d;
+    rec.lastSeen = Date.now();
+    if (m.t === 'ping') { try { rec.c.send({ t: 'pong' }); } catch (e) {} return; }
+    if (m.t === 'pong') return;
+    if (m.t === 'want-list') { broadcastList(rec); }
+    else if (m.t === 'want') enqueue(rec, m.i);
+    else if (m.t === 'want-all') { items.forEach(function (x, i) { enqueue(rec, i); }); }
+    else if (m.t === 'skip') { if (rec.state) rec.state.aborted = true; }
+    else if (m.t === 'ack') {
+      if (rec.state && rec.state.i === m.i) {
+        if (!m.ok) L.log(rec.label + ' 保存「' + C.safeName(rec.state.name) + '」失败：' + (m.reason || '未知'));
+        rec.state.done = true;
+        rec.state.aborted = true;
+      }
+    }
+    else if (m.t === 'hello') { L.log(rec.label + ' 报告环境：' + (m.env || '未知')); }
+  }
+
+  function enqueue(rec, i) {
+    if (i < 0 || i >= items.length) {
+      try { rec.c.send({ t: 'file-cancel', i: i, reason: '清单里没有这个文件' }); } catch (e) {}
+      return;
+    }
+    if (rec.queue.indexOf(i) < 0) rec.queue.push(i);
+    if (!rec.running) pump(rec);
+  }
+
+  function pump(rec) {
+    if (rec.running) return;
+    if (!rec.queue.length) {
+      paintConn(rec, '空闲待命', 'ok');
+      if (rec.els.fill) rec.els.fill.style.width = '100%';
+      if (rec.els.fill) rec.els.fill.parentNode.classList.add('done');
+      return;
+    }
+    rec.running = true;
+    var i = rec.queue.shift();
+    pushFile(rec, i).then(function () {
+      rec.running = false;
+      pump(rec);
+    }).catch(function (e) {
+      rec.running = false;
+      rec.state = null;
+      paintConn(rec, '推送中断', 'err');
+      if (rec.els.prog) rec.els.prog.textContent = '推送中断：' + (e && e.message ? e.message : String(e));
+      L.log(rec.label + ' 推送失败：' + (e && e.message ? e.message : e));
+      setTimeout(function () { pump(rec); }, 400);
+    });
+  }
+
+  function waitAck(rec, i, ms) {
+    return new Promise(function (resolve, reject) {
+      var to = setTimeout(function () { off(); reject(new Error('等待对方写入结果超时')); }, ms);
+      function on(m) {
+        if (!m || m.t !== 'ack' || m.i !== i) return;
+        off();
+        clearTimeout(to);
+        m.ok ? resolve(m) : reject(new Error(m.reason || '对方保存失败'));
+      }
+      function onErr() { off(); clearTimeout(to); reject(new Error('连接已断开')); }
+      function off() {
+        if (rec.c.off) { rec.c.off('data', on); rec.c.off('close', onErr); }
+      }
+      rec.c.on('data', on);
+      rec.c.on('close', onErr);
+    });
+  }
+
+  function pushFile(rec, i) {
+    var it = items[i];
+    if (!it) return Promise.reject(new Error('文件已被移除'));
+    if (!rec.c || !rec.c.open) return Promise.reject(new Error('取件方已断开'));
+    var st = { i: i, name: it.name, path: it.path, size: it.size, sent: 0, start: Date.now(), aborted: false };
+    rec.state = st;
+    if (rec.els.fill) { rec.els.fill.parentNode.classList.remove('done'); rec.els.fill.style.width = '0%'; }
+    paintConn(rec, '推送中', 'live');
+    rec.c.send({ t: 'file-start', i: i, path: it.path, name: it.name, size: it.size, type: it.type });
+    return waitReady(rec, i, 60000).then(function () {
+      var dc = rec.c.dataChannel;
+      var step = function (off) {
+        if (st.aborted) return Promise.reject(new Error('已取消'));
+        if (off >= it.size) { rec.c.send({ t: 'file-end', i: i }); return Promise.resolve(); }
+        if (!rec.c || !rec.c.open) return Promise.reject(new Error('取件方已断开'));
+        var end = Math.min(off + C.CHUNK, it.size);
+        return it.file.slice(off, end).arrayBuffer().then(function (buf) {
+          return throttle(dc, rec).then(function () {
+            if (!rec.c || !rec.c.open) throw new Error('取件方已断开');
+            rec.c.send({ t: 'chunk', i: i, data: new Uint8Array(buf) });
+            st.sent += buf.byteLength;
+            outTotal += buf.byteLength;
+            paintSend(rec, st);
+            return step(end);
+          });
+        });
+      };
+      return step(0);
+    }).then(function () { return waitAck(rec, i, 300000); }).then(function () {
+      var secs = Math.max(0.5, (Date.now() - st.start) / 1000);
+      if (rec.els.prog) rec.els.prog.textContent = '「' + st.name + '」已送达 · ' + L.fmtSize(st.size) + ' · 平均 ' + L.fmtSpeed(st.size / secs);
+      if (rec.els.fill) { rec.els.fill.style.width = '100%'; rec.els.fill.parentNode.classList.add('done'); }
+      paintConn(rec, '已送达一个文件', 'ok');
+      globalStats();
+    });
+  }
+
+  function waitReady(rec, i, ms) {
+    return new Promise(function (resolve, reject) {
+      var to = setTimeout(function () { off(); reject(new Error('对方未就绪（可能页面已切到后台）')); }, ms);
+      function on(m) {
+        if (!m || m.t !== 'ready' || m.i !== i) return;
+        off(); clearTimeout(to); resolve();
+      }
+      function onErr() { off(); clearTimeout(to); reject(new Error('取件方已断开')); }
+      function off() { if (rec.c.off) { rec.c.off('data', on); rec.c.off('close', onErr); } }
+      rec.c.on('data', on);
+      rec.c.on('close', onErr);
+    });
+  }
+
+  function throttle(dc, rec) {
+    return new Promise(function (resolve, reject) {
+      if (!dc || dc.readyState !== 'open' || dc.bufferedAmount < C.HIGH_WATER) { resolve(); return; }
+      var guard = 0;
+      var tick = function () {
+        if (!rec.c || !rec.c.open) { reject(new Error('取件方已断开')); return; }
+        if (dc.bufferedAmount < C.HIGH_WATER) { resolve(); return; }
+        if (++guard > 12000) { reject(new Error('发送缓冲长时间无法写入')); return; }
+        setTimeout(tick, 30);
+      };
+      setTimeout(tick, 40);
+    });
+  }
+
+  function paintSend(rec, st) {
+    var pct = st.size ? Math.min(100, st.sent / st.size * 100) : 100;
+    rec.els.fill.style.width = pct.toFixed(1) + '%';
+    var secs = Math.max(0.4, (Date.now() - st.start) / 1000);
+    rec.els.prog.textContent = '「' + st.name + '」 ' + L.fmtSize(st.sent) + ' / ' + L.fmtSize(st.size) + ' · ' + L.fmtSpeed(st.sent / secs);
+    globalStats();
+  }
+
+  function globalStats() {
+    $('st-sent').textContent = L.fmtSize(outTotal);
+    $('info-out').textContent = L.fmtSize(outTotal);
+    var now = Date.now();
+    if (now - lastSample.t >= 1500) {
+      var v = (outTotal - lastSample.b) / ((now - lastSample.t) / 1000);
+      lastSample = { t: now, b: outTotal, v: v };
+      $('info-speed').textContent = v > 0 ? L.fmtSpeed(v) : '待机';
+      $('info-speed').className = 'tag' + (v > 0 ? ' live' : '');
+    }
+  }
+  setInterval(globalStats, 2000);
+
+  renderFiles();
+  L.log('发送方页面已启动，正在准备信令…');
+})();
+</script>
+
+<script>
+/* ================= 取件方 ================= */
+(function () {
+  'use strict';
+  var C = window.__p2pCtx, L = window.__p2p;
+  var $ = C.$;
+  if (C.ROLE !== 'recv') return;
+  var relayBase = '';
+  try { relayBase = localStorage.getItem('p2p_relay_url') || ''; } catch (e) {}
+  relayBase = (window.__RelayUtil && window.__RelayUtil.normalize(relayBase)) || '';
+  var relayTimer = null;
+  function notice(text, kind) { L.notice(text, kind); }
+  function clearNotice() { $('notice').className = 'notice hide'; }
+  function setStatus(text, kind, sub) { L.setStatus(text, kind, sub); }
+  function log(msg) { L.log(msg); }
+  function fmtSize(b) { return L.fmtSize(b); }
+  function fmtSpeed(b) { return L.fmtSpeed(b); }
+
+  var conn = null, files = [], rows = {}, state = null, recvTotal = 0;
+  var dstDir = null, canDir = typeof window.showDirectoryPicker === 'function';
+  var usedNames = {}, retry = 0, sample = { t: Date.now(), b: 0 };
+  var lastSeen = Date.now(), beat = null;
+
+  C.__recvTag = function (text, cls) {
+    $('recv-tag').textContent = text;
+    $('recv-tag').className = 'tag' + (cls ? ' ' + cls : '');
+  };
+
+  function setLinkTag(text, cls) {
+    $('r-info-link').textContent = text;
+    $('r-info-tag').textContent = cls === 'live' ? '已连通' : (cls === 'err' ? '未连通' : '连接中');
+    $('r-info-tag').className = 'tag' + (cls ? ' ' + cls : '');
+  }
+
+  function metaLine(li, name, path, size) {
+    var meta = document.createElement('div'); meta.className = 'fmeta';
+    var fn = document.createElement('div'); fn.className = 'fn';
+    var b = document.createElement('b'); b.textContent = name;
+    var sm = document.createElement('small'); sm.textContent = path + ' · ' + L.fmtSize(size);
+    fn.appendChild(b); fn.appendChild(sm);
+    var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = '待下载';
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'sm primary'; btn.textContent = '下载';
+    meta.appendChild(fn); meta.appendChild(tag);
+    li.appendChild(meta);
+    li.querySelector('.fmeta').insertBefore(btn, null);
+    return { meta: meta, tag: tag, btn: btn };
+  }
+
+  function renderList() {
+    var ul = $('recv-files');
+    ul.textContent = ''; rows = {};
+    $('recv-files-empty').classList.toggle('hide', files.length > 0);
+    $('r-st-count').textContent = String(files.length);
+    $('r-st-size').textContent = L.fmtSize(files.reduce(function (s, f) { return s + f.size; }, 0));
+    $('dl-all').disabled = files.length === 0;
+    $('pick-dst').disabled = files.length === 0;
+    $('reload-list').disabled = !(conn && conn.open);
+    files.slice(0, C.MAX_LIST_ROWS).forEach(function (f) {
+      var li = document.createElement('li');
+      var els = metaLine(li, f.name, f.path, f.size);
+      var bar = document.createElement('div'); bar.className = 'bar';
+      var fill = document.createElement('i'); bar.appendChild(fill);
+      var prog = document.createElement('div'); prog.className = 'fprog'; prog.textContent = '';
+      li.appendChild(bar); li.appendChild(prog);
+      els.btn.addEventListener('click', function () { request(f.i, els); });
+      ul.appendChild(li);
+      rows[f.i] = { els: els, bar: bar, fill: fill, prog: prog };
+    });
+    if (files.length > C.MAX_LIST_ROWS) {
+      var more = document.createElement('li');
+      var sm = document.createElement('small');
+      sm.textContent = '另有 ' + (files.length - C.MAX_LIST_ROWS) + ' 个文件未列出，可用“全部下载”一次性取件。';
+      more.appendChild(sm); ul.appendChild(more);
+    }
+  }
+
+  function rowTag(i, text, cls) {
+    var r = rows[i];
+    if (!r) return;
+    r.els.tag.textContent = text;
+    r.els.tag.className = 'tag' + (cls ? ' ' + cls : '');
+  }
+  function rowProg(i, text, pct) {
+    var r = rows[i];
+    if (!r) return;
+    if (text !== null) r.prog.textContent = text;
+    if (pct !== undefined) r.fill.style.width = Math.max(0, Math.min(100, pct)).toFixed(1) + '%';
+  }
+
+  function request(i, els) {
+    if (!conn || !conn.open) { L.notice('尚未与发送方连通，请稍候或重新打开链接。', 'err'); return; }
+    if (state && state.i === i) { L.notice('这个文件正在下载中。', 'warn'); return; }
+    if (els) { els.btn.disabled = true; els.btn.textContent = '申请中'; }
+    rowTag(i, '申请中', 'live');
+    try { conn.send({ t: 'want', i: i }); }
+    catch (e) { L.notice('请求失败，请重新获取清单后重试。', 'err'); }
+  }
+
+  $('dl-all').addEventListener('click', function () {
+    if (!conn || !conn.open) { L.notice('尚未与发送方连通。', 'err'); return; }
+    var pending = files.filter(function (f) {
+      var rw = rows[f.i];
+      return !(rw && rw.els.tag.textContent === '已完成');
+    });
+    if (!pending.length) { L.notice('清单里的文件都已经下载完成了。', 'warn'); return; }
+    pending.forEach(function (f) { if (rows[f.i]) { rows[f.i].els.btn.disabled = true; rows[f.i].els.btn.textContent = '排队'; } });
+    try { pending.forEach(function (f) { conn.send({ t: 'want', i: f.i }); }); } catch (e) {}
+    L.notice('已请求 ' + pending.length + ' 个文件，将按顺序逐个传送到本机。', 'ok');
+  });
+  $('reload-list').addEventListener('click', function () {
+    if (!conn || !conn.open) { L.notice('尚未与发送方连通。', 'err'); return; }
+    try { conn.send({ t: 'want-list' }); L.notice('已重新请求文件清单。', 'ok'); } catch (e) {}
+  });
+  $('pick-dst').addEventListener('click', function () {
+    if (!canDir) {
+      L.notice('当前浏览器不支持直接写入文件夹（仅 Chrome / Edge 支持）。仍会逐个下载到浏览器默认的下载目录。', 'warn');
+      return;
+    }
+    window.showDirectoryPicker({ mode: 'readwrite' }).then(function (dir) {
+      dstDir = dir;
+      $('pick-dst').textContent = '保存到：' + dir.name;
+      $('save-hint').textContent = '已选定写入目录「' + dir.name + '」。文件会边收边写盘并保留对方发来的目录结构，大文件不占内存。切换标签页不影响写入。';
+      L.notice('已选定保存目录：' + dir.name, 'ok');
+      L.log('已选定写入目录：' + dir.name);
+    }).catch(function () { /* 用户取消 */ });
+  });
+  $('r-connect').addEventListener('click', function () {
+    var v = ($('r-peer-input').value || '').trim();
+    if (!v) { L.notice('请先填入发送方给出的连接码。', 'err'); return; }
+    connectTo(v, true);
+  });
+
+  function uniq(name) {
+    var key = name.toLowerCase();
+    if (!usedNames[key]) { usedNames[key] = 1; return name; }
+    usedNames[key]++;
+    var dot = name.lastIndexOf('.');
+    var stem = dot > 0 ? name.slice(0, dot) : name;
+    var ext = dot > 0 ? name.slice(dot) : '';
+    return stem + ' (' + usedNames[key] + ')' + ext;
+  }
+
+  function openWriter(path, name) {
+    var parts = (path || name || 'file.bin').split('/').filter(Boolean);
+    var fname = parts.length > 1 ? parts[parts.length - 1] : (name || 'file.bin');
+    var dirs = parts.length > 1 ? parts.slice(0, -1) : [];
+    var chain = Promise.resolve(dstDir);
+    dirs.forEach(function (d) { chain = chain.then(function (h) { return h.getDirectoryHandle(d, { create: true }); }); });
+    return chain.then(function (h) { return h.getFileHandle(fname, { create: true }); })
+      .then(function (fh) { return fh.createWritable(); });
+  }
+
+  function saveBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = uniq(name); a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    return a.download;
+  }
+
+  function onRecvData(d) {
+    if (!d || typeof d !== 'object') return;
+    lastSeen = Date.now();
+    var m = d;
+    if (m.t === 'ping') { try { conn.send({ t: 'pong' }); } catch (e) {} return; }
+    if (m.t === 'pong') return;
+    if (m.t === 'list') {
+      files = (m.files || []).slice();
+      C.__recvTag(files.length ? (files.length + ' 个文件 · ' + L.fmtSize(m.total)) : '对方暂无文件', files.length ? 'ok' : 'err');
+      $('recv-sub').textContent = files.length
+        ? '点击单个文件的“下载”单独取件；想全部取走就点上方“全部下载”。'
+        : '对方页面里还没有文件，等对方拖入文件后可点“重新获取清单”。';
+      renderList();
+      L.log('收到清单：' + files.length + ' 个文件，合计 ' + L.fmtSize(m.total || 0));
+      if (files.length) L.notice('已收到 ' + files.length + ' 个文件的清单，点击下载即可取件。', 'ok');
+      return;
+    }
+    if (m.t === 'empty') { C.__recvTag('对方暂无文件', 'err'); $('recv-sub').textContent = '对方还没有拖入文件，稍后可点“重新获取清单”。'; return; }
+    if (m.t === 'note') { L.notice(m.text || '', 'ok'); return; }
+    if (m.t === 'file-start') {
+      var f = files.filter(function (x) { return x.i === m.i; })[0] || { i: m.i, name: m.name, path: m.path, size: m.size };
+      state = { i: m.i, name: m.name || f.name || 'file.bin', path: m.path || f.path, size: m.size || 0, got: 0, start: Date.now(), chunks: [], writer: null, writing: Promise.resolve(), file: false };
+      rowTag(m.i, '接收中', 'live');
+      rowProg(m.i, '正在准备…', 0);
+      if (rows[m.i]) { rows[m.i].els.btn.textContent = '接收中'; rows[m.i].els.btn.disabled = true; }
+      if (rows[m.i]) rows[m.i].bar.classList.remove('done');
+      var go = function () { try { conn.send({ t: 'ready', i: m.i }); } catch (e) {} };
+      if (dstDir) {
+        state.file = true;
+        openWriter(state.path, state.name).then(function (w) {
+          state.writer = w;
+          rowTag(m.i, '写入文件夹中', 'live');
+        }, function (e) {
+          state.writer = null; state.file = false;
+          L.log('打开写入目录失败，改用浏览器下载：' + (e && e.message ? e.message : e));
+        }).then(go, go);
+      } else go();
+      return;
+    }
+    if (m.t === 'chunk') {
+      if (!state || state.i !== m.i) return;
+      var buf = toArrayBuffer(d.data !== undefined ? d.data : m.data);
+      if (!buf) return;
+      state.got += buf.byteLength;
+      recvTotal += buf.byteLength;
+      if (state.writer) {
+        state.writing = state.writing.then(function () { return state.writer.write(new Uint8Array(buf)); })
+          .catch(function (e) { L.log('写盘出错：' + (e && e.message ? e.message : e)); });
+      } else {
+        state.chunks.push(buf);
+      }
+      paintRecv();
+      return;
+    }
+    if (m.t === 'file-end') {
+      if (!state || state.i !== m.i) return;
+      var st = state; state = null;
+      var secs = Math.max(0.5, (Date.now() - st.start) / 1000);
+      var finish = function (savedName) {
+        rowTag(st.i, '已完成', 'ok');
+        rowProg(st.i, L.fmtSize(st.size) + ' · 平均 ' + L.fmtSpeed(st.size / secs), 100);
+        if (rows[st.i]) { rows[st.i].bar.classList.add('done'); rows[st.i].els.btn.textContent = '已下载'; }
+        try { conn.send({ t: 'ack', i: st.i, ok: true }); } catch (e) {}
+        L.log('文件完成：' + savedName + ' · ' + L.fmtSize(st.size) + ' · ' + L.fmtSpeed(st.size / secs));
+        paintRecv();
+      };
+      if (st.writer) {
+        st.writing.then(function () { return st.writer.close(); }).then(function () {
+          finish(st.path || st.name);
+        }).catch(function (e) {
+          rowTag(st.i, '写盘失败', 'err');
+          try { conn.send({ t: 'ack', i: st.i, ok: false, reason: (e && e.message) || '写盘失败' }); } catch (e2) {}
+        });
+      } else {
+        var blob;
+        try { blob = new Blob(st.chunks, { type: 'application/octet-stream' }); }
+        catch (e) { rowTag(st.i, '接收失败', 'err'); return; }
+        st.chunks = [];
+        if (st.size && blob.size !== st.size) {
+          rowTag(st.i, '大小不符', 'err');
+          rowProg(st.i, '实际 ' + L.fmtSize(blob.size) + '，期望 ' + L.fmtSize(st.size), 100);
+          try { conn.send({ t: 'ack', i: st.i, ok: false, reason: '大小不一致' }); } catch (e2) {}
+          return;
+        }
+        finish(saveBlob(blob, st.name));
+      }
+      return;
+    }
+    if (m.t === 'file-cancel') {
+      var idx = m.i;
+      rowTag(idx, '已取消', 'err');
+      rowProg(idx, m.reason || '发送方已取消', 100);
+      if (rows[idx]) { rows[idx].els.btn.disabled = false; rows[idx].els.btn.textContent = '重试'; }
+      state = null;
+      L.notice('文件传输中断：' + (m.reason || '对方取消了推送'), 'err');
+      return;
+    }
+  }
+
+  function toArrayBuffer(d) {
+    if (d instanceof ArrayBuffer) return d;
+    if (d && d.buffer instanceof ArrayBuffer) return d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength);
+    return null;
+  }
+
+  function paintRecv() {
+    $('r-st-recv').textContent = L.fmtSize(recvTotal);
+    var now = Date.now();
+    if (now - sample.t >= 1000) {
+      var v = (recvTotal - sample.b) / ((now - sample.t) / 1000);
+      sample = { t: now, b: recvTotal };
+      $('r-st-speed').textContent = v > 0 ? L.fmtSpeed(v) : '0 B/s';
+    }
+    if (state) {
+      var pct = state.size ? Math.min(100, state.got / state.size * 100) : 0;
+      var secs = Math.max(0.4, (Date.now() - state.start) / 1000);
+      rowProg(state.i, L.fmtSize(state.got) + ' / ' + L.fmtSize(state.size) + ' · ' + L.fmtSpeed(state.got / secs), pct);
+    }
+  }
+  setInterval(paintRecv, 1200);
+
+  function describeLink(c) {
+    try {
+      var pc = c.peerConnection;
+      if (!pc || !pc.getStats) return;
+      var settled = false;
+      var onFail = function () {
+        if (settled) return;
+        settled = true;
+        setLinkTag('打洞失败（ICE failed）', 'err');
+        L.log('ICE 失败：双方可能都在对称 NAT 后（如手机流量 CGNAT）。需要 TURN 中继，或两端都开 IPv6 直连。');
+      };
+      try { pc.addEventListener('iceconnectionstatechange', function () { if (pc.iceConnectionState === 'failed') onFail(); }); } catch (e0) {}
+      try { pc.addEventListener('connectionstatechange', function () { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') onFail(); }); } catch (e1) {}
+      var show = function () {
+        if (settled) return;
+        pc.getStats().then(function (stats) {
+          var chosen = null;
+          stats.forEach(function (r) { if (r.type === 'candidate-pair' && (r.nominated || r.selected || r.state === 'succeeded')) chosen = r; });
+          if (!chosen) return;
+          var local = chosen.localCandidateId ? stats.get(chosen.localCandidateId) : null;
+          var rt = local && local.candidateType ? local.candidateType : '';
+          if (!rt) return;
+          settled = true;
+          var label = { host: '局域网直连', srflx: '公网直连（STUN 打洞）', relay: '中继转发（TURN）' }[rt] || ('已连接（' + rt + '）');
+          setLinkTag(label, 'live');
+        }).catch(function () {});
+      };
+      [400, 1200, 2500, 5000, 9000, 15000].forEach(function (ms) { setTimeout(show, ms); });
+      setTimeout(function () {
+        if (settled) return;
+        pc.getStats().then(function (stats) {
+          var kinds = [];
+          stats.forEach(function (r) {
+            if (r.type === 'local-candidate' && r.candidateType && kinds.indexOf(r.candidateType) < 0) kinds.push(r.candidateType);
+          });
+          L.log('ICE 诊断（取件方）：本端候选 ' + (kinds.join(', ') || '无') + '，尚无成功链路。');
+          if (kinds.indexOf('srflx') < 0) L.log('未拿到公网映射候选（srflx）：STUN 不可达或被运营商拦截，检查 ICE 列表或换网。');
+          if (kinds.indexOf('relay') < 0) L.log('无 TURN 中继候选：若双方均为对称 NAT（如手机流量 CGNAT），必须配置可用的 TURN 才能连通。');
+          setLinkTag('打洞未成功，需 TURN 中继', 'err');
+        }).catch(function () {});
+      }, 12000);
+    } catch (e) {}
+  }
+
+  function useRelay(first) {
+    if (!window.__RelayUtil || !relayBase || !C.ROOM) return;
+    if (conn) { try { conn.close(); } catch (e) {} conn = null; }
+    state = null;
+    if (relayTimer) { clearTimeout(relayTimer); relayTimer = null; }
+    var ws = new WebSocket(window.__RelayUtil.wsUrl(relayBase, C.ROOM, ''));
+    var c = window.__RelayUtil.makeConn(ws, C.TARGET || '发送方');
+    conn = c;
+    C.__recvTag('连接中（云中继）', 'live');
+    setLinkTag('云中继转发', 'live');
+    $('r-info-peer').textContent = C.TARGET || '发送方';
+    c.on('open', function () {
+      retry = 0;
+      lastSeen = Date.now();
+      if (beat) clearInterval(beat);
+      beat = setInterval(function () {
+        if (!c.open) { clearInterval(beat); return; }
+        try { c.send({ t: 'ping' }); } catch (e) {}
+        if (Date.now() - lastSeen > 15000) {
+          C.__recvTag('连接已中断', 'err');
+          setLinkTag('对方无响应', 'err');
+        }
+      }, 5000);
+      C.__recvTag('已连通（云中继），等待清单', 'live');
+      setLinkTag('云中继转发（通道已打开）', 'live');
+      L.setStatus('已连接发送方（云中继转发）', 'ok', '文件经中继服务器转发，非直连');
+      L.log('云中继数据通道已打开');
+      try { c.send({ t: 'hello', env: (navigator.userAgent || '').slice(0, 60) }); c.send({ t: 'want-list' }); } catch (e) {}
+      $('reload-list').disabled = false;
+    });
+    c.on('data', onRecvData);
+    c.on('close', function () {
+      if (conn !== c) return;
+      conn = null; state = null;
+      C.__recvTag('连接已断开', 'err');
+      setLinkTag('已断开', 'err');
+      $('reload-list').disabled = true;
+      if (retry < 8) {
+        retry++;
+        L.log('中继连接断开，4 秒后重连（第 ' + retry + ' 次）');
+        setTimeout(function () { if (!conn) useRelay(false); }, 4000);
+      } else {
+        L.notice('云中继连接失败：请确认 Worker 正在运行、地址填写正确。', 'err');
+      }
+    });
+    c.on('error', function (e) { L.log('中继通道错误：' + (e && e.message ? e.message : e)); });
+    if (first) L.log('已启用云中继兜底（room ' + (C.shortId ? C.shortId(C.ROOM) : C.ROOM) + '）');
+  }
+
+  function connectTo(target, manual, withTurn) {
+    var p = C.getPeer();
+    if (!p || !p.open) { L.notice('信令尚未连通，稍等片刻会自动重试。', 'warn'); return; }
+    if (conn) { try { conn.close(); } catch (e) {} conn = null; }
+    $('r-info-peer').textContent = target;
+    C.__recvTag('正在连接发送方', 'live');
+    setLinkTag(withTurn ? '正在打洞…（含 TURN 中继）' : '正在打洞…', '');
+    var iceAll = (C.parseIce ? C.parseIce() : []);
+    var iceFast = iceAll.filter(function (it) { return /^stun:/i.test(String(it.urls)); });
+    var useList = (withTurn || !iceFast.length) ? iceAll : iceFast;
+    var c = p.connect(target, { reliable: true, serialization: 'binary', metadata: 'p2p-file-recv', config: { iceServers: useList } });
+    conn = c;
+    if (c.peerConnection) describeLink(c);
+    else setTimeout(function () { if (!c.open && c.peerConnection) describeLink(c); }, 400);
+    if (!withTurn && iceFast.length && iceFast.length < iceAll.length) {
+      setTimeout(function () {
+        if (c.open || conn !== c) return;
+        L.log('3 秒未打洞成功，改用 TURN 中继重新连接…');
+        connectTo(target, manual, true);
+      }, 3000);
+    }
+    if (window.__RelayUtil && relayBase && C.ROOM && !relayTimer) {
+      relayTimer = setTimeout(function () {
+        relayTimer = null;
+        if (conn && conn.open) return;
+        L.log('WebRTC 15 秒未打通，切换云中继兜底…');
+        useRelay(true);
+      }, 15000);
+    }
+    c.on('open', function () {
+      retry = 0;
+      lastSeen = Date.now();
+      if (beat) clearInterval(beat);
+      beat = setInterval(function () {
+        if (!c.open) { clearInterval(beat); return; }
+        try { c.send({ t: 'ping' }); } catch (e) {}
+        if (Date.now() - lastSeen > 15000) {
+          C.__recvTag('连接已中断', 'err');
+          setLinkTag('对方无响应', 'err');
+        }
+      }, 5000);
+      C.__recvTag('已连通，等待清单', 'live');
+      setLinkTag('通道已打开', 'live');
+      L.setStatus('已连接发送方', 'ok', '等待对方下发文件清单');
+      L.log('数据通道已打开，本端 ' + C.myId() + ' → 对方 ' + target);
+      try { c.send({ t: 'hello', env: (navigator.userAgent || '').slice(0, 60) }); c.send({ t: 'want-list' }); } catch (e) {}
+      $('reload-list').disabled = false;
+      describeLink(c);
+    });
+    c.on('data', onRecvData);
+    c.on('close', function () {
+      if (conn !== c) return;
+      conn = null; state = null;
+      C.__recvTag('连接已断开', 'err');
+      setLinkTag('已断开', 'err');
+      $('reload-list').disabled = true;
+      if (C.TARGET && retry < 8) {
+        retry++;
+        L.setStatus('与发送方断开，正在自动重连', 'warn', '第 ' + retry + ' 次自动重试');
+        L.log('数据通道已关闭，4 秒后自动重连');
+        setTimeout(function () { if (!conn) connectTo(C.TARGET, false); }, 4000);
+      } else {
+        L.notice('与发送方的连接已断开（对方关闭页面或刷新过二维码）。', 'err');
+        L.log('数据通道已关闭');
+      }
+    });
+    c.on('error', function (e) { L.log('通道错误：' + (e && e.message ? e.message : e)); });
+    if (manual) L.log('手动连接：' + target);
+  }
+
+  C.__onSelfReady = function (id) {
+    $('r-info-me').textContent = id;
+    $('r-info-sig').textContent = C.sig().active.name + '  ' + C.sig().active.url;
+    $('r-info-sig-n').textContent = '共 ' + C.sig().list.length + ' 路';
+    L.log('本端连接码 ' + id + '（' + C.sig().active.name + '）');
+    if (C.TARGET) {
+      $('r-peer-input').value = C.TARGET;
+      connectTo(C.TARGET, false);
+    } else {
+      C.__recvTag('缺少发送方连接码', 'err');
+      setLinkTag('未连接', 'err');
+      L.setStatus('链接里没有连接码', 'warn', '请重新扫描对方最新的二维码');
+      L.notice('这个链接里没有带上发送方的连接码，请在下方手动填入对方的连接码后连接。', 'warn');
+    }
+  };
+})();
+</script>
+
+<script>
+/* ================= 启动 ================= */
+(function () {
+  'use strict';
+  var C = window.__p2pCtx, L = window.__p2p;
+  var $ = C.$;
+
+  $('ice-urls').value = (function () {
+    var raw = null;
+    try { raw = localStorage.getItem('p2p_ice_list_v4'); } catch (e) {}
+    return raw;
+  })() || [
+    'stun:stun.miwifi.com:3478',
+    'stun:stun.cloudflare.com:3478',
+    'stun:global.stun.twilio.com:3478',
+    'stun:stun.chat.bilibili.com:3478',
+    'stun:stun.l.google.com:19302'
+  ].join('\n');
+  try { $('metered-url').value = localStorage.getItem('p2p_metered_url') || ''; } catch (e) {}
+  $('ice-urls').addEventListener('change', function () {
+    try { localStorage.setItem('p2p_ice_list_v4', $('ice-urls').value); } catch (e) {}
+    L.log('ICE 服务器列表已保存，下次连接生效');
+  });
+
+  $('metered-fetch').addEventListener('click', function () {
+    var u = ($('metered-url').value || '').trim();
+    if (!/^https?:\/\//i.test(u)) {
+      L.notice('请先在 metered.ca 注册免费账号，在控制台复制 TURN credentials 接口地址（含 apiKey 参数）粘贴进来。', 'warn');
+      return;
+    }
+    var btn = $('metered-fetch');
+    btn.disabled = true; btn.textContent = '获取中…';
+    fetch(u, { method: 'GET' }).then(function (r) {
+      if (r.ok) return r.json();
+      return r.text().then(function (t) {
+        throw new Error('HTTP ' + r.status + ' ' + String(t || '').slice(0, 120));
+      });
+    }).then(function (data) {
+      var list = (data && data.iceServers) || (Array.isArray(data) ? data : null);
+      if (!list || !list.length) throw new Error('接口未返回 iceServers');
+      var lines = list.map(function (it) {
+        var urls = it.urls || it.url;
+        if (Array.isArray(urls)) urls = urls[0];
+        return urls + (it.username ? ' ' + it.username : '') + (it.credential ? ' ' + it.credential : '');
+      }).filter(Boolean);
+      var cur = ($('ice-urls').value || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean)
+        .filter(function (x) { return x.indexOf('openrelay') < 0 && lines.indexOf(x) < 0; });
+      $('ice-urls').value = lines.concat(cur).join('\n');
+      try { localStorage.setItem('p2p_ice_list_v4', $('ice-urls').value); } catch (e2) {}
+      try { localStorage.setItem('p2p_metered_url', u); } catch (e2) {}
+      L.log('已获取 TURN 并写入 ICE 列表（置顶生效）：' + lines.join('  ；  '));
+      L.notice('TURN 已写入本页。注意：两端页面都要各取一次（或手动把生成的 turn 行复制到另一端），并刷新页面后重新连接。', 'ok');
+    }).catch(function (e) {
+      L.notice('获取失败：' + (e && e.message ? e.message : e) + '。可手动把接口返回的 turn 地址按格式填入列表。', 'err');
+    }).then(function () {
+      btn.disabled = false; btn.textContent = '获取 TURN';
+    });
+  });
+
+  try { $('relay-url').value = localStorage.getItem('p2p_relay_url') || 'https://p2p-file-relay.aa7914.workers.dev'; } catch (e) {}
+  $('relay-url').addEventListener('change', function () {
+    try { localStorage.setItem('p2p_relay_url', $('relay-url').value.trim()); } catch (e) {}
+    L.log('云中继地址已保存，刷新页面后生效');
+  });
+
+  $('sig-add').addEventListener('click', function () {
+    var v = ($('sig-input').value || '').trim();
+    var item = (function () {
+      try {
+        var u = new URL(v, location.href);
+        if (!/^https?:$/.test(u.protocol)) return null;
+        return { id: 'u' + Date.now().toString(36), name: u.hostname, url: u.origin + (u.pathname || '/') };
+      } catch (e) { return null; }
+    })();
+    if (!item) { L.notice('请输入合法的 http/https 地址，例如 https://signal.example.com/', 'err'); return; }
+    if (C.sig().list.some(function (x) { return x.url === item.url; })) { L.notice('这个地址已经在列表里了。', 'warn'); return; }
+    C.sig().list.push(item);
+    try { localStorage.setItem('p2p_signal_list_v2', JSON.stringify(C.sig().list)); } catch (e) {}
+    $('sig-input').value = '';
+    L.log('已添加信令：' + item.url);
+    location.reload();
+  });
+
+  $('view-send').classList.toggle('hide', C.ROLE !== 'send');
+  $('view-recv').classList.toggle('hide', C.ROLE !== 'recv');
+  if (C.ROLE === 'recv') {
+    $('page-title').textContent = '文件快传 · 取件方';
+    $('role-caption').textContent = '扫码打开本页，选择文件即可下载';
+    document.title = '文件快传 · 取件';
+  }
+
+  L.setStatus('正在加载 WebRTC 支持库…', 'warn');
+  window.__loadLib('peer', window.__PEER_SOURCES, function () { return typeof window.Peer === 'function'; }, function (ok) {
+    if (!ok) {
+      L.setStatus('WebRTC 库加载失败', 'err', '请检查网络后刷新页面');
+      L.notice('无法从公共 CDN 加载 PeerJS 库。请检查网络后刷新；若在本机离线打开，需先把该库放到同目录并改成本地引用。', 'err');
+      return;
+    }
+    if (C.ROLE === 'send') {
+      window.__loadLib('qrcode', window.__QR_SOURCES, function () { return typeof window.qrcode === 'function'; }, function (qrOk) {
+        if (!qrOk) L.log('二维码组件加载失败，将只提供取件链接');
+        C.startSignaling(1);
+      });
+    } else {
+      C.startSignaling(1);
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
